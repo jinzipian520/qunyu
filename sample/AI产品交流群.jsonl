@@ -1,0 +1,346 @@
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:林一", "sender_name": "林一", "sent_at": 1796116020, "text": "我私发你", "server_id": "AI 产品交流群-00000"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:林一", "sender_name": "林一", "sent_at": 1796118540, "text": "刚看了篇文章，说 RAG 的瓶颈其实在切分策略 https://example.com/posts/rag-chunking", "server_id": "AI 产品交流群-00001"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:周舟", "sender_name": "周舟", "sent_at": 1796118660, "text": "有没有人试过把会议纪要直接丢进去做摘要？效果比预期好", "server_id": "AI 产品交流群-00002"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:大熊", "sender_name": "大熊", "sent_at": 1796119920, "text": "我私发你", "server_id": "AI 产品交流群-00003"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:林一", "sender_name": "林一", "sent_at": 1796122020, "text": "先做 MVP 吧，跑通了再谈二期", "server_id": "AI 产品交流群-00004"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:林一", "sender_name": "林一", "sent_at": 1796124600, "text": "这个模型的上下文窗口到底多大，官方文档写得含糊", "server_id": "AI 产品交流群-00005"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:阿May", "sender_name": "阿May", "sent_at": 1796125440, "text": "刚看了篇文章，说 RAG 的瓶颈其实在切分策略 https://example.com/posts/rag-chunking", "server_id": "AI 产品交流群-00006"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:阿May", "sender_name": "阿May", "sent_at": 1796127780, "text": "好的", "server_id": "AI 产品交流群-00007"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:阿May", "sender_name": "阿May", "sent_at": 1796129700, "text": "明天下午三点开会，会议室 A302，别迟到", "server_id": "AI 产品交流群-00008"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:林一", "sender_name": "林一", "sent_at": 1796132160, "text": "结论定了：先用开源方案，预算控制在 5 万以内", "server_id": "AI 产品交流群-00009"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:周舟", "sender_name": "周舟", "sent_at": 1796133300, "text": "收到，我记一下", "server_id": "AI 产品交流群-00010"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796135880, "text": "我测了一下，128k 实际可用大概 90k 就开始掉质量了", "server_id": "AI 产品交流群-00011"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:陈默", "sender_name": "陈默", "sent_at": 1796138280, "text": "我私发你", "server_id": "AI 产品交流群-00012"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:大熊", "sender_name": "大熊", "sent_at": 1796138700, "text": "同意，切分不对，召回再准也白搭", "server_id": "AI 产品交流群-00013"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "system", "sender_name": "系统消息", "sent_at": 1796138760, "text": "物业小张 修改群名为“阳光小区业主群(2)”", "server_id": "AI 产品交流群-sys-00013"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:陈默", "sender_name": "陈默", "sent_at": 1796140740, "text": "刚才谁说要那个数据集来着", "server_id": "AI 产品交流群-00014"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796143380, "text": "报名接龙：1.陈默 2.林一 3.周舟", "server_id": "AI 产品交流群-00015"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796145960, "text": "报名接龙：1.陈默 2.林一 3.周舟", "server_id": "AI 产品交流群-00016"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:陈默", "sender_name": "陈默", "sent_at": 1796148900, "text": "好的", "server_id": "AI 产品交流群-00017"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:大熊", "sender_name": "大熊", "sent_at": 1796151480, "text": "[图片]", "server_id": "AI 产品交流群-00018"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796154000, "text": "明天下午三点开会，会议室 A302，别迟到", "server_id": "AI 产品交流群-00019"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:周舟", "sender_name": "周舟", "sent_at": 1796155260, "text": "这个报价是不是有点高？我们预算只有 8 万", "server_id": "AI 产品交流群-00020"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:大熊", "sender_name": "大熊", "sent_at": 1796155620, "text": "刚看了篇文章，说 RAG 的瓶颈其实在切分策略 https://example.com/posts/rag-chunking", "server_id": "AI 产品交流群-00021"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:陈默", "sender_name": "陈默", "sent_at": 1796156640, "text": "有个坑提醒一下：他们的 SDK 在 Windows 上要额外装 VC 运行库", "server_id": "AI 产品交流群-00022"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:林一", "sender_name": "林一", "sent_at": 1796159100, "text": "有个坑提醒一下：他们的 SDK 在 Windows 上要额外装 VC 运行库", "server_id": "AI 产品交流群-00023"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:周舟", "sender_name": "周舟", "sent_at": 1796162160, "text": "我私发你", "server_id": "AI 产品交流群-00024"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:林一", "sender_name": "林一", "sent_at": 1796165400, "text": "我私发你", "server_id": "AI 产品交流群-00025"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:陈默", "sender_name": "陈默", "sent_at": 1796166960, "text": "这个截图里第三行是什么字体，挺好看的", "server_id": "AI 产品交流群-00026"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:林一", "sender_name": "林一", "sent_at": 1796169360, "text": "刚看了篇文章，说 RAG 的瓶颈其实在切分策略 https://example.com/posts/rag-chunking", "server_id": "AI 产品交流群-00027"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:陈默", "sender_name": "陈默", "sent_at": 1796169540, "text": "这个报价是不是有点高？我们预算只有 8 万", "server_id": "AI 产品交流群-00028"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796172840, "text": "同意，切分不对，召回再准也白搭", "server_id": "AI 产品交流群-00029"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:大熊", "sender_name": "大熊", "sent_at": 1796173440, "text": "先做 MVP 吧，跑通了再谈二期", "server_id": "AI 产品交流群-00030"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796174160, "text": "明天下午三点开会，会议室 A302，别迟到", "server_id": "AI 产品交流群-00031"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:大熊", "sender_name": "大熊", "sent_at": 1796176920, "text": "我测了一下，128k 实际可用大概 90k 就开始掉质量了", "server_id": "AI 产品交流群-00032"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:林一", "sender_name": "林一", "sent_at": 1796177580, "text": "收到，我记一下", "server_id": "AI 产品交流群-00033"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:大熊", "sender_name": "大熊", "sent_at": 1796179620, "text": "人工标了 200 条做基准，同一套问题跑两版", "server_id": "AI 产品交流群-00034"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796182440, "text": "有个坑提醒一下：他们的 SDK 在 Windows 上要额外装 VC 运行库", "server_id": "AI 产品交流群-00035"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:大熊", "sender_name": "大熊", "sent_at": 1796185320, "text": "人工标了 200 条做基准，同一套问题跑两版", "server_id": "AI 产品交流群-00036"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:阿May", "sender_name": "阿May", "sent_at": 1796188140, "text": "我私发你", "server_id": "AI 产品交流群-00037"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796189880, "text": "报名接龙：1.陈默 2.林一 3.周舟", "server_id": "AI 产品交流群-00038"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:陈默", "sender_name": "陈默", "sent_at": 1796193060, "text": "这个截图里第三行是什么字体，挺好看的", "server_id": "AI 产品交流群-00039"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "system", "sender_name": "系统消息", "sent_at": 1796193120, "text": "物业小张 修改群名为“阳光小区业主群(2)”", "server_id": "AI 产品交流群-sys-00039"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:林一", "sender_name": "林一", "sent_at": 1796195580, "text": "我测了一下，128k 实际可用大概 90k 就开始掉质量了", "server_id": "AI 产品交流群-00040"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796197680, "text": "那挺扎实的，能发一下评测集吗", "server_id": "AI 产品交流群-00041"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:周舟", "sender_name": "周舟", "sent_at": 1796199240, "text": "这个报价是不是有点高？我们预算只有 8 万", "server_id": "AI 产品交流群-00042"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796200800, "text": "这个截图里第三行是什么字体，挺好看的", "server_id": "AI 产品交流群-00043"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:林一", "sender_name": "林一", "sent_at": 1796202300, "text": "[图片]", "server_id": "AI 产品交流群-00044"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:阿May", "sender_name": "阿May", "sent_at": 1796202420, "text": "这个数字有点夸张了吧，怎么评估的？", "server_id": "AI 产品交流群-00045"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:大熊", "sender_name": "大熊", "sent_at": 1796204700, "text": "我们上周把知识库重切了一遍，召回率从 61% 提到 84%", "server_id": "AI 产品交流群-00046"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:阿May", "sender_name": "阿May", "sent_at": 1796206140, "text": "8 万只能做一期，二期得另外算", "server_id": "AI 产品交流群-00047"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:周舟", "sender_name": "周舟", "sent_at": 1796206860, "text": "辛苦", "server_id": "AI 产品交流群-00048"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:大熊", "sender_name": "大熊", "sent_at": 1796208180, "text": "辛苦", "server_id": "AI 产品交流群-00049"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "system", "sender_name": "系统消息", "sent_at": 1796208240, "text": "物业小张 修改群名为“阳光小区业主群(2)”", "server_id": "AI 产品交流群-sys-00049"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:周舟", "sender_name": "周舟", "sent_at": 1796209260, "text": "好的", "server_id": "AI 产品交流群-00050"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796210520, "text": "人工标了 200 条做基准，同一套问题跑两版", "server_id": "AI 产品交流群-00051"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:阿May", "sender_name": "阿May", "sent_at": 1796210760, "text": "上次那个供应商的联系方式谁有", "server_id": "AI 产品交流群-00052"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:陈默", "sender_name": "陈默", "sent_at": 1796212020, "text": "刚看了篇文章，说 RAG 的瓶颈其实在切分策略 https://example.com/posts/rag-chunking", "server_id": "AI 产品交流群-00053"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:陈默", "sender_name": "陈默", "sent_at": 1796213760, "text": "明天下午三点开会，会议室 A302，别迟到", "server_id": "AI 产品交流群-00054"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:阿May", "sender_name": "阿May", "sent_at": 1796216700, "text": "有没有人试过把会议纪要直接丢进去做摘要？效果比预期好", "server_id": "AI 产品交流群-00055"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796218800, "text": "4.阿May 5.大熊", "server_id": "AI 产品交流群-00056"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:大熊", "sender_name": "大熊", "sent_at": 1796221680, "text": "辛苦", "server_id": "AI 产品交流群-00057"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:周舟", "sender_name": "周舟", "sent_at": 1796223600, "text": "刚才谁说要那个数据集来着", "server_id": "AI 产品交流群-00058"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:陈默", "sender_name": "陈默", "sent_at": 1796224980, "text": "我私发你", "server_id": "AI 产品交流群-00059"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:周舟", "sender_name": "周舟", "sent_at": 1796226420, "text": "有没有人试过把会议纪要直接丢进去做摘要？效果比预期好", "server_id": "AI 产品交流群-00060"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796228940, "text": "结论定了：先用开源方案，预算控制在 5 万以内", "server_id": "AI 产品交流群-00061"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:陈默", "sender_name": "陈默", "sent_at": 1796231460, "text": "4.阿May 5.大熊", "server_id": "AI 产品交流群-00062"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:大熊", "sender_name": "大熊", "sent_at": 1796233320, "text": "成本算下来比之前那套方案便宜一半", "server_id": "AI 产品交流群-00063"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:陈默", "sender_name": "陈默", "sent_at": 1796235120, "text": "先做 MVP 吧，跑通了再谈二期", "server_id": "AI 产品交流群-00064"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:陈默", "sender_name": "陈默", "sent_at": 1796235900, "text": "先做 MVP 吧，跑通了再谈二期", "server_id": "AI 产品交流群-00065"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:周舟", "sender_name": "周舟", "sent_at": 1796237160, "text": "这个数字有点夸张了吧，怎么评估的？", "server_id": "AI 产品交流群-00066"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:大熊", "sender_name": "大熊", "sent_at": 1796239260, "text": "我把上次讨论的结论写成文档了，链接在这里 https://example.com/docs/summary-1203", "server_id": "AI 产品交流群-00067"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:阿May", "sender_name": "阿May", "sent_at": 1796240340, "text": "上次那个供应商的联系方式谁有", "server_id": "AI 产品交流群-00068"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:大熊", "sender_name": "大熊", "sent_at": 1796243280, "text": "报名参加下周三的分享会，主题是多模态检索", "server_id": "AI 产品交流群-00069"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:林一", "sender_name": "林一", "sent_at": 1796245980, "text": "4.阿May 5.大熊", "server_id": "AI 产品交流群-00070"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:陈默", "sender_name": "陈默", "sent_at": 1796247840, "text": "我私发你", "server_id": "AI 产品交流群-00071"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:周舟", "sender_name": "周舟", "sent_at": 1796249460, "text": "这个截图里第三行是什么字体，挺好看的", "server_id": "AI 产品交流群-00072"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:阿May", "sender_name": "阿May", "sent_at": 1796250960, "text": "我测了一下，128k 实际可用大概 90k 就开始掉质量了", "server_id": "AI 产品交流群-00073"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:陈默", "sender_name": "陈默", "sent_at": 1796251140, "text": "这个数字有点夸张了吧，怎么评估的？", "server_id": "AI 产品交流群-00074"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "system", "sender_name": "系统消息", "sent_at": 1796251200, "text": "团购团长 撤回了一条消息", "server_id": "AI 产品交流群-sys-00074"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796253720, "text": "辛苦", "server_id": "AI 产品交流群-00075"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:周舟", "sender_name": "周舟", "sent_at": 1796256600, "text": "先做 MVP 吧，跑通了再谈二期", "server_id": "AI 产品交流群-00076"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:陈默", "sender_name": "陈默", "sent_at": 1796256960, "text": "同意，切分不对，召回再准也白搭", "server_id": "AI 产品交流群-00077"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:陈默", "sender_name": "陈默", "sent_at": 1796259120, "text": "有个坑提醒一下：他们的 SDK 在 Windows 上要额外装 VC 运行库", "server_id": "AI 产品交流群-00078"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:林一", "sender_name": "林一", "sent_at": 1796260380, "text": "这个截图里第三行是什么字体，挺好看的", "server_id": "AI 产品交流群-00079"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:陈默", "sender_name": "陈默", "sent_at": 1796261280, "text": "成本算下来比之前那套方案便宜一半", "server_id": "AI 产品交流群-00080"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:陈默", "sender_name": "陈默", "sent_at": 1796261460, "text": "这个报价是不是有点高？我们预算只有 8 万", "server_id": "AI 产品交流群-00081"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796262300, "text": "辛苦", "server_id": "AI 产品交流群-00082"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:陈默", "sender_name": "陈默", "sent_at": 1796263080, "text": "有个坑提醒一下：他们的 SDK 在 Windows 上要额外装 VC 运行库", "server_id": "AI 产品交流群-00083"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796265540, "text": "我测了一下，128k 实际可用大概 90k 就开始掉质量了", "server_id": "AI 产品交流群-00084"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:阿May", "sender_name": "阿May", "sent_at": 1796266260, "text": "这个截图里第三行是什么字体，挺好看的", "server_id": "AI 产品交流群-00085"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796269380, "text": "收到，我记一下", "server_id": "AI 产品交流群-00086"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:大熊", "sender_name": "大熊", "sent_at": 1796271780, "text": "辛苦", "server_id": "AI 产品交流群-00087"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:周舟", "sender_name": "周舟", "sent_at": 1796272860, "text": "有没有人试过把会议纪要直接丢进去做摘要？效果比预期好", "server_id": "AI 产品交流群-00088"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:大熊", "sender_name": "大熊", "sent_at": 1796275500, "text": "结论定了：先用开源方案，预算控制在 5 万以内", "server_id": "AI 产品交流群-00089"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:陈默", "sender_name": "陈默", "sent_at": 1796278020, "text": "我们上周把知识库重切了一遍，召回率从 61% 提到 84%", "server_id": "AI 产品交流群-00090"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:周舟", "sender_name": "周舟", "sent_at": 1796280420, "text": "结论定了：先用开源方案，预算控制在 5 万以内", "server_id": "AI 产品交流群-00091"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:林一", "sender_name": "林一", "sent_at": 1796280600, "text": "明天下午三点开会，会议室 A302，别迟到", "server_id": "AI 产品交流群-00092"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:阿May", "sender_name": "阿May", "sent_at": 1796282160, "text": "刚看了篇文章，说 RAG 的瓶颈其实在切分策略 https://example.com/posts/rag-chunking", "server_id": "AI 产品交流群-00093"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:大熊", "sender_name": "大熊", "sent_at": 1796283480, "text": "收到，我记一下", "server_id": "AI 产品交流群-00094"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:大熊", "sender_name": "大熊", "sent_at": 1796285880, "text": "上次那个供应商的联系方式谁有", "server_id": "AI 产品交流群-00095"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:陈默", "sender_name": "陈默", "sent_at": 1796287380, "text": "这个截图里第三行是什么字体，挺好看的", "server_id": "AI 产品交流群-00096"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:阿May", "sender_name": "阿May", "sent_at": 1796287980, "text": "我私发你", "server_id": "AI 产品交流群-00097"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796289120, "text": "结论定了：先用开源方案，预算控制在 5 万以内", "server_id": "AI 产品交流群-00098"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:周舟", "sender_name": "周舟", "sent_at": 1796292060, "text": "我把上次讨论的结论写成文档了，链接在这里 https://example.com/docs/summary-1203", "server_id": "AI 产品交流群-00099"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:周舟", "sender_name": "周舟", "sent_at": 1796294220, "text": "好的", "server_id": "AI 产品交流群-00100"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:阿May", "sender_name": "阿May", "sent_at": 1796296260, "text": "报名接龙：1.陈默 2.林一 3.周舟", "server_id": "AI 产品交流群-00101"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796297400, "text": "同意，切分不对，召回再准也白搭", "server_id": "AI 产品交流群-00102"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:周舟", "sender_name": "周舟", "sent_at": 1796300040, "text": "报名参加下周三的分享会，主题是多模态检索", "server_id": "AI 产品交流群-00103"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:陈默", "sender_name": "陈默", "sent_at": 1796301000, "text": "好的", "server_id": "AI 产品交流群-00104"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:林一", "sender_name": "林一", "sent_at": 1796301720, "text": "有没有人试过把会议纪要直接丢进去做摘要？效果比预期好", "server_id": "AI 产品交流群-00105"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:陈默", "sender_name": "陈默", "sent_at": 1796304480, "text": "我私发你", "server_id": "AI 产品交流群-00106"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:周舟", "sender_name": "周舟", "sent_at": 1796305380, "text": "8 万只能做一期，二期得另外算", "server_id": "AI 产品交流群-00107"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:阿May", "sender_name": "阿May", "sent_at": 1796306340, "text": "先做 MVP 吧，跑通了再谈二期", "server_id": "AI 产品交流群-00108"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796308020, "text": "我私发你", "server_id": "AI 产品交流群-00109"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:陈默", "sender_name": "陈默", "sent_at": 1796308740, "text": "刚才谁说要那个数据集来着", "server_id": "AI 产品交流群-00110"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:阿May", "sender_name": "阿May", "sent_at": 1796309880, "text": "这个截图里第三行是什么字体，挺好看的", "server_id": "AI 产品交流群-00111"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:周舟", "sender_name": "周舟", "sent_at": 1796311980, "text": "刚看了篇文章，说 RAG 的瓶颈其实在切分策略 https://example.com/posts/rag-chunking", "server_id": "AI 产品交流群-00112"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:阿May", "sender_name": "阿May", "sent_at": 1796312760, "text": "有个坑提醒一下：他们的 SDK 在 Windows 上要额外装 VC 运行库", "server_id": "AI 产品交流群-00113"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:大熊", "sender_name": "大熊", "sent_at": 1796314020, "text": "明天下午三点开会，会议室 A302，别迟到", "server_id": "AI 产品交流群-00114"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:陈默", "sender_name": "陈默", "sent_at": 1796315520, "text": "先做 MVP 吧，跑通了再谈二期", "server_id": "AI 产品交流群-00115"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:周舟", "sender_name": "周舟", "sent_at": 1796318220, "text": "有没有人试过把会议纪要直接丢进去做摘要？效果比预期好", "server_id": "AI 产品交流群-00116"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:陈默", "sender_name": "陈默", "sent_at": 1796319000, "text": "4.阿May 5.大熊", "server_id": "AI 产品交流群-00117"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:陈默", "sender_name": "陈默", "sent_at": 1796322240, "text": "报名参加下周三的分享会，主题是多模态检索", "server_id": "AI 产品交流群-00118"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:陈默", "sender_name": "陈默", "sent_at": 1796323560, "text": "明天下午三点开会，会议室 A302，别迟到", "server_id": "AI 产品交流群-00119"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796324580, "text": "8 万只能做一期，二期得另外算", "server_id": "AI 产品交流群-00120"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:周舟", "sender_name": "周舟", "sent_at": 1796326800, "text": "这个模型的上下文窗口到底多大，官方文档写得含糊", "server_id": "AI 产品交流群-00121"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:林一", "sender_name": "林一", "sent_at": 1796329680, "text": "同意，切分不对，召回再准也白搭", "server_id": "AI 产品交流群-00122"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:林一", "sender_name": "林一", "sent_at": 1796331900, "text": "报名接龙：1.陈默 2.林一 3.周舟", "server_id": "AI 产品交流群-00123"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:阿May", "sender_name": "阿May", "sent_at": 1796335200, "text": "明天下午三点开会，会议室 A302，别迟到", "server_id": "AI 产品交流群-00124"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:林一", "sender_name": "林一", "sent_at": 1796338080, "text": "报名接龙：1.陈默 2.林一 3.周舟", "server_id": "AI 产品交流群-00125"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "system", "sender_name": "系统消息", "sent_at": 1796338140, "text": "物业小张 修改群名为“阳光小区业主群(2)”", "server_id": "AI 产品交流群-sys-00125"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:阿May", "sender_name": "阿May", "sent_at": 1796339640, "text": "我私发你", "server_id": "AI 产品交流群-00126"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:林一", "sender_name": "林一", "sent_at": 1796339760, "text": "上次那个供应商的联系方式谁有", "server_id": "AI 产品交流群-00127"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:阿May", "sender_name": "阿May", "sent_at": 1796341440, "text": "那挺扎实的，能发一下评测集吗", "server_id": "AI 产品交流群-00128"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:陈默", "sender_name": "陈默", "sent_at": 1796342220, "text": "辛苦", "server_id": "AI 产品交流群-00129"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796344440, "text": "这个截图里第三行是什么字体，挺好看的", "server_id": "AI 产品交流群-00130"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796345880, "text": "刚看了篇文章，说 RAG 的瓶颈其实在切分策略 https://example.com/posts/rag-chunking", "server_id": "AI 产品交流群-00131"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:大熊", "sender_name": "大熊", "sent_at": 1796348280, "text": "[图片]", "server_id": "AI 产品交流群-00132"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:林一", "sender_name": "林一", "sent_at": 1796351400, "text": "我们上周把知识库重切了一遍，召回率从 61% 提到 84%", "server_id": "AI 产品交流群-00133"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796353380, "text": "8 万只能做一期，二期得另外算", "server_id": "AI 产品交流群-00134"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:大熊", "sender_name": "大熊", "sent_at": 1796355060, "text": "这个报价是不是有点高？我们预算只有 8 万", "server_id": "AI 产品交流群-00135"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:周舟", "sender_name": "周舟", "sent_at": 1796356620, "text": "[图片]", "server_id": "AI 产品交流群-00136"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796358300, "text": "这个截图里第三行是什么字体，挺好看的", "server_id": "AI 产品交流群-00137"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:周舟", "sender_name": "周舟", "sent_at": 1796359260, "text": "8 万只能做一期，二期得另外算", "server_id": "AI 产品交流群-00138"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:陈默", "sender_name": "陈默", "sent_at": 1796360880, "text": "刚看了篇文章，说 RAG 的瓶颈其实在切分策略 https://example.com/posts/rag-chunking", "server_id": "AI 产品交流群-00139"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:大熊", "sender_name": "大熊", "sent_at": 1796363940, "text": "收到，我记一下", "server_id": "AI 产品交流群-00140"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:周舟", "sender_name": "周舟", "sent_at": 1796367240, "text": "报名参加下周三的分享会，主题是多模态检索", "server_id": "AI 产品交流群-00141"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796369700, "text": "有个坑提醒一下：他们的 SDK 在 Windows 上要额外装 VC 运行库", "server_id": "AI 产品交流群-00142"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:林一", "sender_name": "林一", "sent_at": 1796372100, "text": "我们上周把知识库重切了一遍，召回率从 61% 提到 84%", "server_id": "AI 产品交流群-00143"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:大熊", "sender_name": "大熊", "sent_at": 1796373720, "text": "4.阿May 5.大熊", "server_id": "AI 产品交流群-00144"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:陈默", "sender_name": "陈默", "sent_at": 1796374260, "text": "我们上周把知识库重切了一遍，召回率从 61% 提到 84%", "server_id": "AI 产品交流群-00145"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:陈默", "sender_name": "陈默", "sent_at": 1796374740, "text": "这个截图里第三行是什么字体，挺好看的", "server_id": "AI 产品交流群-00146"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "system", "sender_name": "系统消息", "sent_at": 1796374800, "text": "团购团长 撤回了一条消息", "server_id": "AI 产品交流群-sys-00146"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:阿May", "sender_name": "阿May", "sent_at": 1796377620, "text": "有个坑提醒一下：他们的 SDK 在 Windows 上要额外装 VC 运行库", "server_id": "AI 产品交流群-00147"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:林一", "sender_name": "林一", "sent_at": 1796380500, "text": "这个数字有点夸张了吧，怎么评估的？", "server_id": "AI 产品交流群-00148"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:周舟", "sender_name": "周舟", "sent_at": 1796380740, "text": "好的", "server_id": "AI 产品交流群-00149"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:林一", "sender_name": "林一", "sent_at": 1796382240, "text": "同意，切分不对，召回再准也白搭", "server_id": "AI 产品交流群-00150"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:大熊", "sender_name": "大熊", "sent_at": 1796383380, "text": "[图片]", "server_id": "AI 产品交流群-00151"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796384700, "text": "8 万只能做一期，二期得另外算", "server_id": "AI 产品交流群-00152"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:林一", "sender_name": "林一", "sent_at": 1796385240, "text": "刚才谁说要那个数据集来着", "server_id": "AI 产品交流群-00153"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796387220, "text": "刚看了篇文章，说 RAG 的瓶颈其实在切分策略 https://example.com/posts/rag-chunking", "server_id": "AI 产品交流群-00154"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:林一", "sender_name": "林一", "sent_at": 1796390340, "text": "有没有人试过把会议纪要直接丢进去做摘要？效果比预期好", "server_id": "AI 产品交流群-00155"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:阿May", "sender_name": "阿May", "sent_at": 1796392500, "text": "整理了一份对比表，稍后传到群文件", "server_id": "AI 产品交流群-00156"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:阿May", "sender_name": "阿May", "sent_at": 1796394300, "text": "有个坑提醒一下：他们的 SDK 在 Windows 上要额外装 VC 运行库", "server_id": "AI 产品交流群-00157"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:林一", "sender_name": "林一", "sent_at": 1796395380, "text": "先做 MVP 吧，跑通了再谈二期", "server_id": "AI 产品交流群-00158"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:阿May", "sender_name": "阿May", "sent_at": 1796397960, "text": "我们上周把知识库重切了一遍，召回率从 61% 提到 84%", "server_id": "AI 产品交流群-00159"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:阿May", "sender_name": "阿May", "sent_at": 1796400060, "text": "那挺扎实的，能发一下评测集吗", "server_id": "AI 产品交流群-00160"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:陈默", "sender_name": "陈默", "sent_at": 1796403060, "text": "人工标了 200 条做基准，同一套问题跑两版", "server_id": "AI 产品交流群-00161"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796404560, "text": "我把上次讨论的结论写成文档了，链接在这里 https://example.com/docs/summary-1203", "server_id": "AI 产品交流群-00162"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "system", "sender_name": "系统消息", "sent_at": 1796404620, "text": "王阿姨 拍了拍 老李", "server_id": "AI 产品交流群-sys-00162"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:陈默", "sender_name": "陈默", "sent_at": 1796407800, "text": "好的", "server_id": "AI 产品交流群-00163"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "system", "sender_name": "系统消息", "sent_at": 1796407860, "text": "老李 邀请 新邻居 加入了群聊", "server_id": "AI 产品交流群-sys-00163"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:阿May", "sender_name": "阿May", "sent_at": 1796410080, "text": "收到，我记一下", "server_id": "AI 产品交流群-00164"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:陈默", "sender_name": "陈默", "sent_at": 1796412780, "text": "这个报价是不是有点高？我们预算只有 8 万", "server_id": "AI 产品交流群-00165"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:林一", "sender_name": "林一", "sent_at": 1796414220, "text": "这个截图里第三行是什么字体，挺好看的", "server_id": "AI 产品交流群-00166"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796414880, "text": "我把上次讨论的结论写成文档了，链接在这里 https://example.com/docs/summary-1203", "server_id": "AI 产品交流群-00167"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:陈默", "sender_name": "陈默", "sent_at": 1796417400, "text": "收到，我记一下", "server_id": "AI 产品交流群-00168"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "system", "sender_name": "系统消息", "sent_at": 1796417460, "text": "王阿姨 拍了拍 老李", "server_id": "AI 产品交流群-sys-00168"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:周舟", "sender_name": "周舟", "sent_at": 1796419800, "text": "刚才谁说要那个数据集来着", "server_id": "AI 产品交流群-00169"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796421600, "text": "同意，切分不对，召回再准也白搭", "server_id": "AI 产品交流群-00170"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796422740, "text": "报名接龙：1.陈默 2.林一 3.周舟", "server_id": "AI 产品交流群-00171"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:大熊", "sender_name": "大熊", "sent_at": 1796423460, "text": "整理了一份对比表，稍后传到群文件", "server_id": "AI 产品交流群-00172"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:林一", "sender_name": "林一", "sent_at": 1796424660, "text": "报名接龙：1.陈默 2.林一 3.周舟", "server_id": "AI 产品交流群-00173"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796427120, "text": "同意，切分不对，召回再准也白搭", "server_id": "AI 产品交流群-00174"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:阿May", "sender_name": "阿May", "sent_at": 1796428380, "text": "我私发你", "server_id": "AI 产品交流群-00175"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796430780, "text": "8 万只能做一期，二期得另外算", "server_id": "AI 产品交流群-00176"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:大熊", "sender_name": "大熊", "sent_at": 1796431020, "text": "刚才谁说要那个数据集来着", "server_id": "AI 产品交流群-00177"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:林一", "sender_name": "林一", "sent_at": 1796433300, "text": "这个数字有点夸张了吧，怎么评估的？", "server_id": "AI 产品交流群-00178"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:陈默", "sender_name": "陈默", "sent_at": 1796433960, "text": "整理了一份对比表，稍后传到群文件", "server_id": "AI 产品交流群-00179"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:林一", "sender_name": "林一", "sent_at": 1796434140, "text": "我们上周把知识库重切了一遍，召回率从 61% 提到 84%", "server_id": "AI 产品交流群-00180"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "system", "sender_name": "系统消息", "sent_at": 1796434200, "text": "团购团长 撤回了一条消息", "server_id": "AI 产品交流群-sys-00180"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:大熊", "sender_name": "大熊", "sent_at": 1796437200, "text": "我私发你", "server_id": "AI 产品交流群-00181"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:大熊", "sender_name": "大熊", "sent_at": 1796437500, "text": "好的", "server_id": "AI 产品交流群-00182"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796438160, "text": "这个报价是不是有点高？我们预算只有 8 万", "server_id": "AI 产品交流群-00183"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:阿May", "sender_name": "阿May", "sent_at": 1796438400, "text": "有个坑提醒一下：他们的 SDK 在 Windows 上要额外装 VC 运行库", "server_id": "AI 产品交流群-00184"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796439000, "text": "同意，切分不对，召回再准也白搭", "server_id": "AI 产品交流群-00185"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:大熊", "sender_name": "大熊", "sent_at": 1796439720, "text": "刚看了篇文章，说 RAG 的瓶颈其实在切分策略 https://example.com/posts/rag-chunking", "server_id": "AI 产品交流群-00186"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:周舟", "sender_name": "周舟", "sent_at": 1796440560, "text": "4.阿May 5.大熊", "server_id": "AI 产品交流群-00187"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:林一", "sender_name": "林一", "sent_at": 1796441820, "text": "报名接龙：1.陈默 2.林一 3.周舟", "server_id": "AI 产品交流群-00188"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:陈默", "sender_name": "陈默", "sent_at": 1796443380, "text": "上次那个供应商的联系方式谁有", "server_id": "AI 产品交流群-00189"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "system", "sender_name": "系统消息", "sent_at": 1796443440, "text": "团购团长 撤回了一条消息", "server_id": "AI 产品交流群-sys-00189"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:林一", "sender_name": "林一", "sent_at": 1796446140, "text": "收到，我记一下", "server_id": "AI 产品交流群-00190"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:周舟", "sender_name": "周舟", "sent_at": 1796447460, "text": "报名接龙：1.陈默 2.林一 3.周舟", "server_id": "AI 产品交流群-00191"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:阿May", "sender_name": "阿May", "sent_at": 1796447940, "text": "[图片]", "server_id": "AI 产品交流群-00192"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:大熊", "sender_name": "大熊", "sent_at": 1796448660, "text": "先做 MVP 吧，跑通了再谈二期", "server_id": "AI 产品交流群-00193"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:大熊", "sender_name": "大熊", "sent_at": 1796449920, "text": "好的", "server_id": "AI 产品交流群-00194"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796452920, "text": "我测了一下，128k 实际可用大概 90k 就开始掉质量了", "server_id": "AI 产品交流群-00195"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:周舟", "sender_name": "周舟", "sent_at": 1796454120, "text": "4.阿May 5.大熊", "server_id": "AI 产品交流群-00196"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796455980, "text": "有没有人试过把会议纪要直接丢进去做摘要？效果比预期好", "server_id": "AI 产品交流群-00197"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:周舟", "sender_name": "周舟", "sent_at": 1796456580, "text": "刚才谁说要那个数据集来着", "server_id": "AI 产品交流群-00198"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:大熊", "sender_name": "大熊", "sent_at": 1796458680, "text": "好的", "server_id": "AI 产品交流群-00199"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796461140, "text": "4.阿May 5.大熊", "server_id": "AI 产品交流群-00200"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796463600, "text": "报名接龙：1.陈默 2.林一 3.周舟", "server_id": "AI 产品交流群-00201"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:阿May", "sender_name": "阿May", "sent_at": 1796466120, "text": "我把上次讨论的结论写成文档了，链接在这里 https://example.com/docs/summary-1203", "server_id": "AI 产品交流群-00202"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796467140, "text": "同意，切分不对，召回再准也白搭", "server_id": "AI 产品交流群-00203"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796467920, "text": "这个模型的上下文窗口到底多大，官方文档写得含糊", "server_id": "AI 产品交流群-00204"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796470380, "text": "人工标了 200 条做基准，同一套问题跑两版", "server_id": "AI 产品交流群-00205"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796472540, "text": "结论定了：先用开源方案，预算控制在 5 万以内", "server_id": "AI 产品交流群-00206"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:陈默", "sender_name": "陈默", "sent_at": 1796473680, "text": "这个报价是不是有点高？我们预算只有 8 万", "server_id": "AI 产品交流群-00207"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:阿May", "sender_name": "阿May", "sent_at": 1796476380, "text": "结论定了：先用开源方案，预算控制在 5 万以内", "server_id": "AI 产品交流群-00208"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796477700, "text": "我们上周把知识库重切了一遍，召回率从 61% 提到 84%", "server_id": "AI 产品交流群-00209"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:周舟", "sender_name": "周舟", "sent_at": 1796480580, "text": "刚看了篇文章，说 RAG 的瓶颈其实在切分策略 https://example.com/posts/rag-chunking", "server_id": "AI 产品交流群-00210"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:阿May", "sender_name": "阿May", "sent_at": 1796481360, "text": "我们上周把知识库重切了一遍，召回率从 61% 提到 84%", "server_id": "AI 产品交流群-00211"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:周舟", "sender_name": "周舟", "sent_at": 1796483880, "text": "这个截图里第三行是什么字体，挺好看的", "server_id": "AI 产品交流群-00212"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:阿May", "sender_name": "阿May", "sent_at": 1796485560, "text": "我把上次讨论的结论写成文档了，链接在这里 https://example.com/docs/summary-1203", "server_id": "AI 产品交流群-00213"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:陈默", "sender_name": "陈默", "sent_at": 1796486400, "text": "我私发你", "server_id": "AI 产品交流群-00214"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:林一", "sender_name": "林一", "sent_at": 1796489040, "text": "这个模型的上下文窗口到底多大，官方文档写得含糊", "server_id": "AI 产品交流群-00215"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:周舟", "sender_name": "周舟", "sent_at": 1796491260, "text": "辛苦", "server_id": "AI 产品交流群-00216"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:林一", "sender_name": "林一", "sent_at": 1796492940, "text": "我把上次讨论的结论写成文档了，链接在这里 https://example.com/docs/summary-1203", "server_id": "AI 产品交流群-00217"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:大熊", "sender_name": "大熊", "sent_at": 1796496240, "text": "结论定了：先用开源方案，预算控制在 5 万以内", "server_id": "AI 产品交流群-00218"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:阿May", "sender_name": "阿May", "sent_at": 1796498220, "text": "这个报价是不是有点高？我们预算只有 8 万", "server_id": "AI 产品交流群-00219"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "system", "sender_name": "系统消息", "sent_at": 1796498280, "text": "王阿姨 拍了拍 老李", "server_id": "AI 产品交流群-sys-00219"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:陈默", "sender_name": "陈默", "sent_at": 1796499600, "text": "收到，我记一下", "server_id": "AI 产品交流群-00220"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796501400, "text": "收到，我记一下", "server_id": "AI 产品交流群-00221"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:林一", "sender_name": "林一", "sent_at": 1796502900, "text": "收到，我记一下", "server_id": "AI 产品交流群-00222"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:大熊", "sender_name": "大熊", "sent_at": 1796505660, "text": "[图片]", "server_id": "AI 产品交流群-00223"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:周舟", "sender_name": "周舟", "sent_at": 1796508780, "text": "好的", "server_id": "AI 产品交流群-00224"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:周舟", "sender_name": "周舟", "sent_at": 1796508900, "text": "成本算下来比之前那套方案便宜一半", "server_id": "AI 产品交流群-00225"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "system", "sender_name": "系统消息", "sent_at": 1796508960, "text": "团购团长 撤回了一条消息", "server_id": "AI 产品交流群-sys-00225"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796511480, "text": "[图片]", "server_id": "AI 产品交流群-00226"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:大熊", "sender_name": "大熊", "sent_at": 1796512320, "text": "上次那个供应商的联系方式谁有", "server_id": "AI 产品交流群-00227"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:大熊", "sender_name": "大熊", "sent_at": 1796513040, "text": "收到，我记一下", "server_id": "AI 产品交流群-00228"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:大熊", "sender_name": "大熊", "sent_at": 1796513640, "text": "报名参加下周三的分享会，主题是多模态检索", "server_id": "AI 产品交流群-00229"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:陈默", "sender_name": "陈默", "sent_at": 1796516580, "text": "那挺扎实的，能发一下评测集吗", "server_id": "AI 产品交流群-00230"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:阿May", "sender_name": "阿May", "sent_at": 1796518560, "text": "[图片]", "server_id": "AI 产品交流群-00231"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:林一", "sender_name": "林一", "sent_at": 1796521620, "text": "刚看了篇文章，说 RAG 的瓶颈其实在切分策略 https://example.com/posts/rag-chunking", "server_id": "AI 产品交流群-00232"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:林一", "sender_name": "林一", "sent_at": 1796522040, "text": "这个报价是不是有点高？我们预算只有 8 万", "server_id": "AI 产品交流群-00233"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:林一", "sender_name": "林一", "sent_at": 1796523540, "text": "我们上周把知识库重切了一遍，召回率从 61% 提到 84%", "server_id": "AI 产品交流群-00234"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:阿May", "sender_name": "阿May", "sent_at": 1796524320, "text": "那挺扎实的，能发一下评测集吗", "server_id": "AI 产品交流群-00235"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:周舟", "sender_name": "周舟", "sent_at": 1796527200, "text": "这个模型的上下文窗口到底多大，官方文档写得含糊", "server_id": "AI 产品交流群-00236"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:周舟", "sender_name": "周舟", "sent_at": 1796527320, "text": "[图片]", "server_id": "AI 产品交流群-00237"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:阿May", "sender_name": "阿May", "sent_at": 1796529600, "text": "好的", "server_id": "AI 产品交流群-00238"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:阿May", "sender_name": "阿May", "sent_at": 1796530800, "text": "报名参加下周三的分享会，主题是多模态检索", "server_id": "AI 产品交流群-00239"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:周舟", "sender_name": "周舟", "sent_at": 1796533920, "text": "报名参加下周三的分享会，主题是多模态检索", "server_id": "AI 产品交流群-00240"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:陈默", "sender_name": "陈默", "sent_at": 1796534160, "text": "这个数字有点夸张了吧，怎么评估的？", "server_id": "AI 产品交流群-00241"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796537280, "text": "这个数字有点夸张了吧，怎么评估的？", "server_id": "AI 产品交流群-00242"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:周舟", "sender_name": "周舟", "sent_at": 1796540460, "text": "人工标了 200 条做基准，同一套问题跑两版", "server_id": "AI 产品交流群-00243"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:阿May", "sender_name": "阿May", "sent_at": 1796542080, "text": "整理了一份对比表，稍后传到群文件", "server_id": "AI 产品交流群-00244"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:陈默", "sender_name": "陈默", "sent_at": 1796544180, "text": "收到，我记一下", "server_id": "AI 产品交流群-00245"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796544900, "text": "明天下午三点开会，会议室 A302，别迟到", "server_id": "AI 产品交流群-00246"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:阿May", "sender_name": "阿May", "sent_at": 1796545080, "text": "收到，我记一下", "server_id": "AI 产品交流群-00247"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:大熊", "sender_name": "大熊", "sent_at": 1796545560, "text": "先做 MVP 吧，跑通了再谈二期", "server_id": "AI 产品交流群-00248"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:陈默", "sender_name": "陈默", "sent_at": 1796548800, "text": "我们上周把知识库重切了一遍，召回率从 61% 提到 84%", "server_id": "AI 产品交流群-00249"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:林一", "sender_name": "林一", "sent_at": 1796551440, "text": "那挺扎实的，能发一下评测集吗", "server_id": "AI 产品交流群-00250"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:大熊", "sender_name": "大熊", "sent_at": 1796554140, "text": "先做 MVP 吧，跑通了再谈二期", "server_id": "AI 产品交流群-00251"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:周舟", "sender_name": "周舟", "sent_at": 1796557200, "text": "[图片]", "server_id": "AI 产品交流群-00252"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:大熊", "sender_name": "大熊", "sent_at": 1796558580, "text": "我私发你", "server_id": "AI 产品交流群-00253"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796559420, "text": "4.阿May 5.大熊", "server_id": "AI 产品交流群-00254"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:周舟", "sender_name": "周舟", "sent_at": 1796562660, "text": "我把上次讨论的结论写成文档了，链接在这里 https://example.com/docs/summary-1203", "server_id": "AI 产品交流群-00255"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:大熊", "sender_name": "大熊", "sent_at": 1796564340, "text": "报名接龙：1.陈默 2.林一 3.周舟", "server_id": "AI 产品交流群-00256"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:大熊", "sender_name": "大熊", "sent_at": 1796564700, "text": "刚才谁说要那个数据集来着", "server_id": "AI 产品交流群-00257"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "system", "sender_name": "系统消息", "sent_at": 1796564760, "text": "王阿姨 拍了拍 老李", "server_id": "AI 产品交流群-sys-00257"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796565420, "text": "人工标了 200 条做基准，同一套问题跑两版", "server_id": "AI 产品交流群-00258"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:阿May", "sender_name": "阿May", "sent_at": 1796567460, "text": "我把上次讨论的结论写成文档了，链接在这里 https://example.com/docs/summary-1203", "server_id": "AI 产品交流群-00259"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796568840, "text": "整理了一份对比表，稍后传到群文件", "server_id": "AI 产品交流群-00260"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:阿May", "sender_name": "阿May", "sent_at": 1796568900, "text": "我私发你", "server_id": "AI 产品交流群-00261"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:陈默", "sender_name": "陈默", "sent_at": 1796570280, "text": "4.阿May 5.大熊", "server_id": "AI 产品交流群-00262"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:大熊", "sender_name": "大熊", "sent_at": 1796570880, "text": "辛苦", "server_id": "AI 产品交流群-00263"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:陈默", "sender_name": "陈默", "sent_at": 1796572020, "text": "人工标了 200 条做基准，同一套问题跑两版", "server_id": "AI 产品交流群-00264"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:阿May", "sender_name": "阿May", "sent_at": 1796574000, "text": "上次那个供应商的联系方式谁有", "server_id": "AI 产品交流群-00265"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:周舟", "sender_name": "周舟", "sent_at": 1796574240, "text": "好的", "server_id": "AI 产品交流群-00266"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:周舟", "sender_name": "周舟", "sent_at": 1796574900, "text": "报名参加下周三的分享会，主题是多模态检索", "server_id": "AI 产品交流群-00267"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:林一", "sender_name": "林一", "sent_at": 1796575080, "text": "先做 MVP 吧，跑通了再谈二期", "server_id": "AI 产品交流群-00268"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "system", "sender_name": "系统消息", "sent_at": 1796575140, "text": "老李 邀请 新邻居 加入了群聊", "server_id": "AI 产品交流群-sys-00268"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:陈默", "sender_name": "陈默", "sent_at": 1796577060, "text": "结论定了：先用开源方案，预算控制在 5 万以内", "server_id": "AI 产品交流群-00269"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:大熊", "sender_name": "大熊", "sent_at": 1796580000, "text": "我私发你", "server_id": "AI 产品交流群-00270"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:周舟", "sender_name": "周舟", "sent_at": 1796581140, "text": "结论定了：先用开源方案，预算控制在 5 万以内", "server_id": "AI 产品交流群-00271"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796581560, "text": "这个报价是不是有点高？我们预算只有 8 万", "server_id": "AI 产品交流群-00272"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:周舟", "sender_name": "周舟", "sent_at": 1796582400, "text": "[图片]", "server_id": "AI 产品交流群-00273"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796582460, "text": "报名参加下周三的分享会，主题是多模态检索", "server_id": "AI 产品交流群-00274"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:周舟", "sender_name": "周舟", "sent_at": 1796582940, "text": "报名接龙：1.陈默 2.林一 3.周舟", "server_id": "AI 产品交流群-00275"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:林一", "sender_name": "林一", "sent_at": 1796584560, "text": "人工标了 200 条做基准，同一套问题跑两版", "server_id": "AI 产品交流群-00276"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:大熊", "sender_name": "大熊", "sent_at": 1796585520, "text": "这个数字有点夸张了吧，怎么评估的？", "server_id": "AI 产品交流群-00277"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "system", "sender_name": "系统消息", "sent_at": 1796585580, "text": "王阿姨 拍了拍 老李", "server_id": "AI 产品交流群-sys-00277"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:大熊", "sender_name": "大熊", "sent_at": 1796586480, "text": "[图片]", "server_id": "AI 产品交流群-00278"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796589060, "text": "好的", "server_id": "AI 产品交流群-00279"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:周舟", "sender_name": "周舟", "sent_at": 1796589780, "text": "辛苦", "server_id": "AI 产品交流群-00280"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "system", "sender_name": "系统消息", "sent_at": 1796589840, "text": "团购团长 撤回了一条消息", "server_id": "AI 产品交流群-sys-00280"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:阿May", "sender_name": "阿May", "sent_at": 1796591220, "text": "刚看了篇文章，说 RAG 的瓶颈其实在切分策略 https://example.com/posts/rag-chunking", "server_id": "AI 产品交流群-00281"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:周舟", "sender_name": "周舟", "sent_at": 1796591880, "text": "[图片]", "server_id": "AI 产品交流群-00282"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:大熊", "sender_name": "大熊", "sent_at": 1796592300, "text": "好的", "server_id": "AI 产品交流群-00283"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796594160, "text": "我们上周把知识库重切了一遍，召回率从 61% 提到 84%", "server_id": "AI 产品交流群-00284"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796595000, "text": "上次那个供应商的联系方式谁有", "server_id": "AI 产品交流群-00285"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:大熊", "sender_name": "大熊", "sent_at": 1796596020, "text": "4.阿May 5.大熊", "server_id": "AI 产品交流群-00286"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:林一", "sender_name": "林一", "sent_at": 1796598000, "text": "我把上次讨论的结论写成文档了，链接在这里 https://example.com/docs/summary-1203", "server_id": "AI 产品交流群-00287"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:大熊", "sender_name": "大熊", "sent_at": 1796599680, "text": "4.阿May 5.大熊", "server_id": "AI 产品交流群-00288"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796600340, "text": "有没有人试过把会议纪要直接丢进去做摘要？效果比预期好", "server_id": "AI 产品交流群-00289"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:周舟", "sender_name": "周舟", "sent_at": 1796603640, "text": "我们上周把知识库重切了一遍，召回率从 61% 提到 84%", "server_id": "AI 产品交流群-00290"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:阿May", "sender_name": "阿May", "sent_at": 1796605380, "text": "刚才谁说要那个数据集来着", "server_id": "AI 产品交流群-00291"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:大熊", "sender_name": "大熊", "sent_at": 1796605980, "text": "好的", "server_id": "AI 产品交流群-00292"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796608680, "text": "这个报价是不是有点高？我们预算只有 8 万", "server_id": "AI 产品交流群-00293"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:林一", "sender_name": "林一", "sent_at": 1796611740, "text": "[图片]", "server_id": "AI 产品交流群-00294"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:陈默", "sender_name": "陈默", "sent_at": 1796612400, "text": "上次那个供应商的联系方式谁有", "server_id": "AI 产品交流群-00295"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:林一", "sender_name": "林一", "sent_at": 1796615580, "text": "整理了一份对比表，稍后传到群文件", "server_id": "AI 产品交流群-00296"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:林一", "sender_name": "林一", "sent_at": 1796615820, "text": "这个截图里第三行是什么字体，挺好看的", "server_id": "AI 产品交流群-00297"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:周舟", "sender_name": "周舟", "sent_at": 1796617080, "text": "人工标了 200 条做基准，同一套问题跑两版", "server_id": "AI 产品交流群-00298"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:林一", "sender_name": "林一", "sent_at": 1796618460, "text": "8 万只能做一期，二期得另外算", "server_id": "AI 产品交流群-00299"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796621580, "text": "人工标了 200 条做基准，同一套问题跑两版", "server_id": "AI 产品交流群-00300"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:大熊", "sender_name": "大熊", "sent_at": 1796623620, "text": "这个报价是不是有点高？我们预算只有 8 万", "server_id": "AI 产品交流群-00301"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:阿May", "sender_name": "阿May", "sent_at": 1796623800, "text": "报名参加下周三的分享会，主题是多模态检索", "server_id": "AI 产品交流群-00302"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:周舟", "sender_name": "周舟", "sent_at": 1796625420, "text": "我测了一下，128k 实际可用大概 90k 就开始掉质量了", "server_id": "AI 产品交流群-00303"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:林一", "sender_name": "林一", "sent_at": 1796626020, "text": "刚看了篇文章，说 RAG 的瓶颈其实在切分策略 https://example.com/posts/rag-chunking", "server_id": "AI 产品交流群-00304"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796628780, "text": "报名接龙：1.陈默 2.林一 3.周舟", "server_id": "AI 产品交流群-00305"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:大熊", "sender_name": "大熊", "sent_at": 1796631900, "text": "成本算下来比之前那套方案便宜一半", "server_id": "AI 产品交流群-00306"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:大熊", "sender_name": "大熊", "sent_at": 1796634420, "text": "这个模型的上下文窗口到底多大，官方文档写得含糊", "server_id": "AI 产品交流群-00307"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:周舟", "sender_name": "周舟", "sent_at": 1796635620, "text": "收到，我记一下", "server_id": "AI 产品交流群-00308"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:林一", "sender_name": "林一", "sent_at": 1796635800, "text": "这个模型的上下文窗口到底多大，官方文档写得含糊", "server_id": "AI 产品交流群-00309"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:阿May", "sender_name": "阿May", "sent_at": 1796636520, "text": "刚看了篇文章，说 RAG 的瓶颈其实在切分策略 https://example.com/posts/rag-chunking", "server_id": "AI 产品交流群-00310"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:周舟", "sender_name": "周舟", "sent_at": 1796636700, "text": "有没有人试过把会议纪要直接丢进去做摘要？效果比预期好", "server_id": "AI 产品交流群-00311"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:林一", "sender_name": "林一", "sent_at": 1796638620, "text": "结论定了：先用开源方案，预算控制在 5 万以内", "server_id": "AI 产品交流群-00312"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796641740, "text": "[图片]", "server_id": "AI 产品交流群-00313"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:大熊", "sender_name": "大熊", "sent_at": 1796643720, "text": "刚看了篇文章，说 RAG 的瓶颈其实在切分策略 https://example.com/posts/rag-chunking", "server_id": "AI 产品交流群-00314"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:Kevin", "sender_name": "Kevin", "sent_at": 1796646360, "text": "[图片]", "server_id": "AI 产品交流群-00315"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:大熊", "sender_name": "大熊", "sent_at": 1796646960, "text": "我们上周把知识库重切了一遍，召回率从 61% 提到 84%", "server_id": "AI 产品交流群-00316"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:阿May", "sender_name": "阿May", "sent_at": 1796649180, "text": "那挺扎实的，能发一下评测集吗", "server_id": "AI 产品交流群-00317"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:林一", "sender_name": "林一", "sent_at": 1796650380, "text": "辛苦", "server_id": "AI 产品交流群-00318"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:大熊", "sender_name": "大熊", "sent_at": 1796650440, "text": "这个截图里第三行是什么字体，挺好看的", "server_id": "AI 产品交流群-00319"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:大熊", "sender_name": "大熊", "sent_at": 1796643720, "text": "刚看了篇文章，说 RAG 的瓶颈其实在切分策略 https://example.com/posts/rag-chunking", "server_id": "AI 产品交流群-00314"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:大熊", "sender_name": "大熊", "sent_at": 1796605980, "text": "好的", "server_id": "AI 产品交流群-00292"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:林一", "sender_name": "林一", "sent_at": 1796159100, "text": "有个坑提醒一下：他们的 SDK 在 Windows 上要额外装 VC 运行库", "server_id": "AI 产品交流群-00023"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:陈默", "sender_name": "陈默", "sent_at": 1796403060, "text": "人工标了 200 条做基准，同一套问题跑两版", "server_id": "AI 产品交流群-00161"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:阿May", "sender_name": "阿May", "sent_at": 1796568900, "text": "我私发你", "server_id": "AI 产品交流群-00261"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:陈默", "sender_name": "陈默", "sent_at": 1796231460, "text": "4.阿May 5.大熊", "server_id": "AI 产品交流群-00062"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:周舟", "sender_name": "周舟", "sent_at": 1796527320, "text": "[图片]", "server_id": "AI 产品交流群-00237-fw"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:林一", "sender_name": "林一", "sent_at": 1796611740, "text": "[图片]", "server_id": "AI 产品交流群-00294-fw"}
+{"chat_key": "chat:AI 产品交流群", "chat_name": "AI 产品交流群", "sender_key": "user:阿May", "sender_name": "阿May", "sent_at": 1796125440, "text": "刚看了篇文章，说 RAG 的瓶颈其实在切分策略 https://example.com/posts/rag-chunking", "server_id": "AI 产品交流群-00006-fw"}

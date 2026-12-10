@@ -1,0 +1,47 @@
+# ── 真实数据：绝对不能进仓库 ────────────────────────────────
+# data/ 里是真实的聊天库（几万条消息、上千张图）、导入的原始文件；
+# backup/ 是它的备份。把它们推到 GitHub 等于把整个班的聊天记录公开。
+data/
+backup/
+dist/
+build/
+_probe_img/
+
+# 微信数据库的**解密密钥**。这是打开数据的钥匙，比数据本身还敏感：
+# 拿到 key 就能解开别人机器上的同名库。
+wechat_keys.json
+*keys*.json
+
+# 本机配置：里面有你自己的路径和（填了之后的）模型 API key
+config.json
+
+# 打包与运行产物
+*.db
+*.db-wal
+*.db-shm
+*.exe
+*.spec.bak
+
+# 截图与临时产物（体积大，且图上可能有真实群名）
+ui-shots/
+_build_combo_test.py
+_probe_*.py
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/lib/
+build/bdist/
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# WorkBuddy 项目内部状态（含历史会话记录，不是代码）
+.workbuddy/

@@ -1,0 +1,95 @@
+{
+  "db_path": "data/qunyu.db",
+  "raw_dir": "data/raw",
+  "account": {
+    "display_name": "本机",
+    "is_disposable": true
+  },
+  "collectors": [
+    {
+      "type": "wechat_message",
+      "name": "wechat-message",
+      "enabled": true,
+      "data_dir": "",
+      "keys_file": "wechat_keys.json",
+      "chat_allowlist": [],
+      "only_groups": false,
+      "batch": 2000,
+      "keep_plaintext": false
+    },
+    {
+      "type": "fsdrop",
+      "name": "fs-export",
+      "enabled": true,
+      "path": "sample",
+      "interval": 15
+    },
+    {
+      "type": "wechat_local",
+      "name": "wechat-local",
+      "enabled": false,
+      "data_dir": ""
+    },
+    {
+      "type": "sqlite_map",
+      "name": "src-db",
+      "enabled": false,
+      "db_path": "",
+      "table": "",
+      "id_column": "rowid",
+      "batch": 500,
+      "columns": {
+        "chat_key": "",
+        "chat_name": "",
+        "chat_type": "",
+        "sender_key": "",
+        "sender_name": "",
+        "server_id": "",
+        "sent_at": "",
+        "kind": "",
+        "text": ""
+      },
+      "sent_at_format": "unix",
+      "static": {
+        "chat_key": "",
+        "chat_name": "",
+        "chat_type": "group"
+      }
+    }
+  ],
+  "service": {
+    "interval": 20
+  },
+  "enrich": {
+    "enabled": true,
+    "batch": 3000,
+    "todo_max_age_days": 60,
+    "files": {
+      "enabled": true,
+      "root": "",
+      "max_mb": 200,
+      "per_round": 30,
+      "copy": true
+    },
+    "schedule": {
+      "remind_lead_minutes": 30,
+      "periods": {}
+    }
+  },
+  "agent": {
+    "base_url": "https://api.deepseek.com/v1",
+    "api_key": "",
+    "model": "deepseek-chat"
+  },
+  "me": {
+    "names": [],
+    "wxid": ""
+  },
+  "search": {
+    "synonyms": {}
+  },
+  "media": {
+    "vosk_dir": "",
+    "ocr_lang": "chi_sim+eng"
+  }
+}

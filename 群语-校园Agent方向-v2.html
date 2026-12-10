@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>群语 · 校园 Agent 方向构思 v2</title>
+<style>
+  :root{
+    --bg:#f7f7f9; --paper:#fff; --ink:#1d1d1f; --ink2:#4b4b50; --ink3:#6c7076;
+    --line:#e5e5ea; --line2:#efeff2; --accent:#0066cc; --accent-bg:#eaf2fe;
+    --l1:#8a5300; --l1-bg:#fdf2e0; --l2:#0066cc; --l2-bg:#eaf2fe;
+    --l3:#4b3fc4; --l3-bg:#f0eefd; --warn:#c4262e; --warn-bg:#fdecec;
+    --ok:#006b52; --ok-bg:#e8f6f2;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font:14px/1.75 -apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:920px;margin:0 auto;padding:46px 24px 84px}
+  .kicker{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);margin-bottom:10px}
+  h1{font-size:28px;line-height:1.28;font-weight:600;letter-spacing:-.015em;margin:0 0 14px}
+  .lede{font-size:15.5px;color:var(--ink2);margin:0 0 8px;max-width:680px}
+  .lede b{color:var(--ink);font-weight:600}
+  .sub{font-size:13.5px;color:var(--ink3);margin:0 0 30px;max-width:680px}
+
+  h3.sec{font-size:12px;letter-spacing:.08em;color:var(--ink3);font-weight:600;
+    margin:42px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+
+  .panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:20px 22px}
+  .panel svg{display:block;width:100%;height:auto}
+
+  /* 对比 */
+  .versus{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .vs{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  .vs .lab{font-size:10.5px;font-weight:700;letter-spacing:.07em;color:var(--ink3);margin-bottom:8px}
+  .vs h5{margin:0 0 8px;font-size:14px;font-weight:600}
+  .vs ul{margin:0;padding-left:17px;font-size:13px;color:var(--ink2)}
+  .vs li{margin:4px 0}
+  .vs.old{border-color:#e8e8ec}
+  .vs.new{border-color:#cfe2f8;background:linear-gradient(#fbfdff,#fff)}
+
+  /* 等级 */
+  .lvl{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:18px 20px;margin-bottom:11px;border-left:3px solid var(--line)}
+  .lvl.l1{border-left-color:var(--l1)}
+  .lvl.l2{border-left-color:var(--l2)}
+  .lvl.l3{border-left-color:var(--l3)}
+  .lvl-top{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin-bottom:6px}
+  .lv{font-size:10.5px;font-weight:700;letter-spacing:.05em;padding:2px 7px;border-radius:5px}
+  .lv1{background:var(--l1-bg);color:var(--l1)}
+  .lv2{background:var(--l2-bg);color:var(--l2)}
+  .lv3{background:var(--l3-bg);color:var(--l3)}
+  .lvl h4{margin:0;font-size:16px;font-weight:600}
+  .lvl .desc{color:var(--ink2);font-size:13px;margin:0 0 11px}
+  .cap{display:grid;gap:8px}
+  .cap-item{display:grid;grid-template-columns:104px 1fr;gap:12px;font-size:13px;
+    padding-top:8px;border-top:1px solid var(--line2)}
+  .cap-item:first-child{border-top:none;padding-top:0}
+  .cap-item dt{color:var(--ink3);font-size:12px;font-weight:600;padding-top:1px}
+  .cap-item dd{margin:0;color:var(--ink2)}
+  .cap-item dd b{color:var(--ink)}
+
+  /* 机制 */
+  .mech{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:11px}
+  .mech h4{margin:0 0 7px;font-size:15px;font-weight:600;display:flex;align-items:baseline;gap:8px}
+  .mech h4 span{font-size:11px;color:var(--ink3);font-weight:400}
+  .mech p{margin:0 0 9px;color:var(--ink2);font-size:13px}
+  .mech p:last-child{margin-bottom:0}
+  .mech code{font:12px/1.5 ui-monospace,Consolas,monospace;background:var(--line2);
+    padding:1px 5px;border-radius:4px;color:var(--ink)}
+
+  /* 约束 */
+  .hard{background:#fffaf5;border:1px solid #f2ddc6;border-radius:12px;padding:17px 19px;margin-bottom:11px}
+  .hard h4{margin:0 0 8px;font-size:14px;font-weight:600;color:#8a3a12}
+  .hard p{margin:0 0 8px;font-size:13px;color:#6b4a30}
+  .hard p:last-child{margin-bottom:0}
+  .hard b{color:#5a3418}
+  .hard .fix{background:#fff;border-radius:8px;padding:9px 12px;margin-top:9px;font-size:13px;color:#3f2a18}
+
+  table{width:100%;border-collapse:collapse;font-size:13px;background:var(--paper);
+    border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  th{text-align:left;font-size:11px;letter-spacing:.05em;color:var(--ink3);
+    font-weight:600;padding:10px 14px;background:#fafafc;border-bottom:1px solid var(--line)}
+  td{padding:10px 14px;border-bottom:1px solid var(--line2);color:var(--ink2);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  td b{color:var(--ink);font-weight:600}
+
+  footer{margin-top:38px;padding-top:16px;border-top:1px solid var(--line);font-size:12px;color:var(--ink3)}
+
+  @media(max-width:700px){
+    .versus{grid-template-columns:1fr}
+    .cap-item{grid-template-columns:1fr;gap:2px}
+    .cap-item dt{padding-top:6px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="kicker">方向构思 · v2 · 校园 Agent</div>
+  <h1>不是加个聊天框，是给它一个岗位</h1>
+  <p class="lede">
+    现在的群语是个<b>整理器</b>：消息进来、分好类、摆整齐，然后等人来看。
+    校园 Agent 应该反过来——<b>它盯着，该动的时候动</b>，人只在关键节点点头。
+  </p>
+  <p class="sub">
+    这份文档先讲清一件事：在微信生态里，Agent 的"手"能伸多远。边界不划清，后面全是空想。
+  </p>
+
+  <h3 class="sec">先说结论：两种形态的差别</h3>
+  <div class="versus">
+    <div class="vs old">
+      <div class="lab">现在的形态</div>
+      <h5>整理器（被动）</h5>
+      <ul>
+        <li>人先想起"该看看了"</li>
+        <li>打开软件，翻列表</li>
+        <li>自己判断哪条重要</li>
+        <li>自己决定要不要催</li>
+        <li>自己动手抄、写、发</li>
+        <li>软件不知道事情办完没有</li>
+      </ul>
+    </div>
+    <div class="vs new">
+      <div class="lab">Agent 形态</div>
+      <h5>岗位副驾（主动）</h5>
+      <ul>
+        <li>它按学期节律主动开口</li>
+        <li>开口时只讲"需要你决策的三件事"</li>
+        <li>它已经判断过重要性，附理由</li>
+        <li>它起草催办，你只需确认</li>
+        <li>它把内容备好，你复制粘贴</li>
+        <li><b>它能读到群里回应，所以知道办完没有</b></li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 class="sec">硬约束：微信不能代发消息</h3>
+
+  <div class="hard">
+    <h4>没有开放接口，绕过去就是封号</h4>
+    <p>
+      个人微信没有官方发消息 API。市面上"群发助手"要么是协议号（<b>封号风险，不能做</b>），
+      要么是模拟点击（<b>不稳定且违反用户协议</b>）。任何声称"Agent 自动在群里发通知"的方案，
+      在这个场景下都是给自己埋雷——一旦封号，用户丢的是整个社交关系，不是这个软件。
+    </p>
+    <div class="fix">
+      <b>破局点：群语能读到自己发的消息。</b>
+      所以"发"这件事可以拆成两半——Agent 把话备好放进剪贴板，你到群里粘贴发送；
+      发完 Agent 从库里读到这条消息，<b>确认派送成功并开始追踪回应</b>。
+      人只做了一个粘贴动作，但整条闭环是通的。
+    </div>
+  </div>
+
+  <p class="sub" style="margin-top:14px">
+    这个"半自动"不是妥协，反而是关键设计：<b>因为能同时看到"你发的通知"和"大家的回应"，
+    Agent 才能自动算出谁欠账</b>。外部工具只看得到一侧，永远算不出来。
+  </p>
+
+  <h3 class="sec">自主分级：四级台阶，对外动作永不超过 L2</h3>
+  <div class="panel">
+    <svg viewBox="0 0 860 250" role="img" aria-label="四级自主能力台阶图">
+      <defs>
+        <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fdf2e0"/><stop offset="1" stop-color="#fff"/>
+        </linearGradient>
+        <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#eaf2fe"/><stop offset="1" stop-color="#fff"/>
+        </linearGradient>
+        <linearGradient id="g3" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#f0eefd"/><stop offset="1" stop-color="#fff"/>
+        </linearGradient>
+      </defs>
+
+      <!-- 台阶 -->
+      <rect x="40" y="150" width="185" height="60" rx="6" fill="#f4f4f6" stroke="#e5e5ea"/>
+      <rect x="235" y="112" width="185" height="98" rx="6" fill="url(#g1)" stroke="#f0dcc0"/>
+      <rect x="430" y="72" width="185" height="138" rx="6" fill="url(#g2)" stroke="#cfe2f8"/>
+      <rect x="625" y="34" width="195" height="176" rx="6" fill="url(#g3)" stroke="#d9d4f5"/>
+
+      <!-- L0 -->
+      <text x="132" y="176" font-size="11" font-weight="700" fill="#6c7076" text-anchor="middle">L0 记录</text>
+      <text x="132" y="194" font-size="10.5" fill="#8e8e93" text-anchor="middle">已有</text>
+
+      <!-- L1 -->
+      <text x="327" y="138" font-size="11" font-weight="700" fill="#8a5300" text-anchor="middle">L1 察觉</text>
+      <text x="327" y="156" font-size="10.5" fill="#a87a3a" text-anchor="middle">主动发现</text>
+      <text x="327" y="172" font-size="10.5" fill="#a87a3a" text-anchor="middle">不代劳</text>
+
+      <!-- L2 -->
+      <text x="522" y="98" font-size="11" font-weight="700" fill="#0066cc" text-anchor="middle">L2 代劳</text>
+      <text x="522" y="116" font-size="10.5" fill="#4a8ed6" text-anchor="middle">生成内容</text>
+      <text x="522" y="132" font-size="10.5" fill="#4a8ed6" text-anchor="middle">人一键确认</text>
+      <text x="522" y="148" font-size="10.5" fill="#4a8ed6" text-anchor="middle">对外动作止于此</text>
+
+      <!-- L3 -->
+      <text x="722" y="60" font-size="11" font-weight="700" fill="#4b3fc4" text-anchor="middle">L3 自决</text>
+      <text x="722" y="78" font-size="10.5" fill="#7d74d0" text-anchor="middle">无人值守</text>
+      <text x="722" y="94" font-size="10.5" fill="#7d74d0" text-anchor="middle">仅限本地动作</text>
+      <text x="722" y="110" font-size="10.5" fill="#7d74d0" text-anchor="middle">（不碰人、不发消息）</text>
+
+      <!-- 轴线 -->
+      <line x1="40" y1="222" x2="830" y2="222" stroke="#e5e5ea"/>
+      <text x="40" y="240" font-size="10.5" fill="#8e8e93">人的介入：多</text>
+      <text x="830" y="240" font-size="10.5" fill="#8e8e93" text-anchor="end">人的介入：少</text>
+      <path d="M400 222 L400 212 M400 212 L396 217 M400 212 L404 217" stroke="#c9c9cf" fill="none"/>
+      <path d="M560 222 L560 212 M560 212 L556 217 M560 212 L564 217" stroke="#c9c9cf" fill="none"/>
+      <text x="478" y="240" font-size="10.5" fill="#c4262e" text-anchor="middle">安全红线</text>
+    </svg>
+  </div>
+
+  <h3 class="sec">四级具体长什么样</h3>
+
+  <div class="lvl l1">
+    <div class="lvl-top">
+      <span class="lv lv1">L1</span>
+      <h4>察觉 —— 它先开口，人后判断</h4>
+    </div>
+    <p class="desc">只读不写，发现该说的事。这一层风险最低，价值却最高：把"想起来"这件事交给机器。</p>
+    <dl class="cap">
+      <div class="cap-item">
+        <dt>学期节律</dt>
+        <dd>课表现在能算出<b>第 10 周</b>。Agent 知道第 10 周意味着评奖评优启动、第 16 周意味着期末材料、第 4 周意味着四六级报名。到点主动问一句："往年这时候评奖通知会来，要不要先建个台账？"——<b>不需要人记得这个规律</b>。</dd>
+      </div>
+      <div class="cap-item">
+        <dt>欠账扫描</dt>
+        <dd>通知要求"30 人交表"，群里现在收到 12 份附件。Agent 算出<b>还差 18 人</b>，并列出具体是谁。这是唯一能做到的，因为通知和回应都在同一个库里。</dd>
+      </div>
+      <div class="cap-item">
+        <dt>异常提醒</dt>
+        <dd>"这条通知被人 @ 了三次都没回应"、"同一个文件今天传了四遍"、"这条截止时间已经过了但没人提"——<b>该被注意但没被注意的事</b>。</dd>
+      </div>
+      <div class="cap-item">
+        <dt>晨间简报</dt>
+        <dd>每天固定时间推一条到托盘，只写三件事：今天必须处理的、明天到期的、有人等你回复的。<b>超过三条就是筛选失败</b>。</dd>
+      </div>
+    </dl>
+  </div>
+
+  <div class="lvl l2">
+    <div class="lvl-top">
+      <span class="lv lv2">L2</span>
+      <h4>代劳 —— 内容它写，动作你点</h4>
+    </div>
+    <p class="desc">对外的一切必须经人确认。Agent 负责把"从零开始写"变成"看一眼点确认"。</p>
+    <dl class="cap">
+      <div class="cap-item">
+        <dt>通知转述</dt>
+        <dd>学院群那段又长又官方的通知，转成班级群能直接发的版本：去掉套话、补上本班要求、点明交什么交到哪、@所有人。<b>关键细节（金额、时间、地点）原样保留并高亮</b>，改一个字都要人确认。</dd>
+      </div>
+      <div class="cap-item">
+        <dt>催办起草</dt>
+        <dd>D-3 温和版、D-1 提醒版、D 当天急版。带上未交名单和截止时间。<b>语气可调</b>（"别得罪人"和"必须催到"是两种写法）。</dd>
+      </div>
+      <div class="cap-item">
+        <dt>纪要提炼</dt>
+        <dd>群里讨论一件事刷了两百条，输出：结论是什么、分了哪几项活、谁负责、什么时候要、哪几条还没定。<b>每条结论都带原话引用</b>，点开能跳回上下文。</dd>
+      </div>
+      <div class="cap-item">
+        <dt>统计汇总</dt>
+        <dd>接龙、报名表、收到的附件，合成一张表。缺项标红（有人只写了名字没写尺码），<b>并给出"问谁、问什么"的话术</b>。</dd>
+      </div>
+    </dl>
+  </div>
+
+  <div class="lvl l3">
+    <div class="lvl-top">
+      <span class="lv lv3">L3</span>
+      <h4>自决 —— 无人值守，但只碰本地</h4>
+    </div>
+    <p class="desc">不需要确认就能做，前提是：<b>错了也能撤销，且不会让任何人看到</b>。</p>
+    <dl class="cap">
+      <div class="cap-item">
+        <dt>归档命名</dt>
+        <dd>新附件进来 → 判断类别 → 重命名成 <code>2026-12-09_国奖申请_张三_v2.xlsx</code> → 放进对应文件夹 → 更新索引。一学期几千个文件，<b>人一次都不用管</b>。</dd>
+      </div>
+      <div class="cap-item">
+        <dt>去重合并</dt>
+        <dd>同 md5 直接合并实体，保留全部来源记录。省磁盘是次要的，主要是<b>不会再用错版本</b>。</dd>
+      </div>
+      <div class="cap-item">
+        <dt>学期档案</dt>
+        <dd>学期结束自动生成"我们这学期做了什么"：发了多少通知、办了哪些活动、收了多少材料、遗留什么没做完。<b>这是交接包的数据源</b>，也是唯一能让人产生"这软件记得我"感觉的东西。</dd>
+      </div>
+      <div class="cap-item">
+        <dt>索引维护</dt>
+        <dd>正文抽取、全文索引、语音转写排队跑。全在后台，<b>不打扰人也不出网</b>。</dd>
+      </div>
+    </dl>
+  </div>
+
+  <h3 class="sec">三个让它像"Agent"而不是"功能堆"的机制</h3>
+
+  <div class="mech">
+    <h4>时间感 <span>知道现在是什么时候</span></h4>
+    <p>普通工具只知道"现在几点"，Agent 要知道<b>"这是学期的第几周、离什么还有多久"</b>。课表数据已经能算出周次，这是现成的地基。</p>
+    <p>有了时间感，提醒才有意义：第 3 周提醒选课、第 9 周提醒评奖、第 15 周提醒期末材料。<b>同一个提醒放在错的时间就是骚扰</b>。</p>
+  </div>
+
+  <div class="mech">
+    <h4>岗位人格 <span>不同班委看到不同东西</span></h4>
+    <p>学委关心作业、考勤、成绩；团支书关心团日、青年大学习、推优；生活委员关心班费、宿舍、医保。<b>同一堆消息，四个人该看到四份不同的简报。</b></p>
+    <p>做法是给每个岗位预置一份"职责清单 + 关注关键词 + 常用话术"，Agent 按岗位过滤和措辞。这不是四个软件，是同一份数据换了个视角。</p>
+  </div>
+
+  <div class="mech">
+    <h4>行动留痕 <span>每条自动决策都可回看、可撤销</span></h4>
+    <p>Agent 做的每件事都记一条：什么时候、根据哪几条消息、判断成什么、做了什么、置信度多少。<b>没有留痕的自动化没人敢用</b>——尤其当它替你在群里说话的时候。</p>
+    <p>留痕还有一个副作用：它变成 Agent 的学习材料。"上次这类通知你是这么改的"，下次就更像你写的。</p>
+  </div>
+
+  <h3 class="sec">串起来看：一个完整的 Agent 任务</h3>
+  <div class="panel">
+    <svg viewBox="0 0 880 300" role="img" aria-label="奖学金材料从通知到收齐的六步闭环">
+      <!-- 主线 -->
+      <line x1="60" y1="60" x2="820" y2="60" stroke="#e5e5ea" stroke-width="2"/>
+
+      <!-- 节点 -->
+      <g>
+        <circle cx="100" cy="60" r="9" fill="#f4f4f6" stroke="#c9c9cf" stroke-width="2"/>
+        <text x="100" y="34" font-size="10.5" font-weight="700" fill="#6c7076" text-anchor="middle">L1</text>
+        <text x="100" y="90" font-size="11.5" font-weight="600" fill="#1d1d1f" text-anchor="middle">学院群来通知</text>
+        <text x="100" y="108" font-size="10.5" fill="#8e8e93" text-anchor="middle">自动解析</text>
+      </g>
+      <g>
+        <circle cx="245" cy="60" r="9" fill="#fdf2e0" stroke="#e0bd88" stroke-width="2"/>
+        <text x="245" y="34" font-size="10.5" font-weight="700" fill="#8a5300" text-anchor="middle">L1</text>
+        <text x="245" y="90" font-size="11.5" font-weight="600" fill="#1d1d1f" text-anchor="middle">建台账</text>
+        <text x="245" y="108" font-size="10.5" fill="#8e8e93" text-anchor="middle">算出应交 24 人</text>
+      </g>
+      <g>
+        <circle cx="390" cy="60" r="9" fill="#eaf2fe" stroke="#8fbdec" stroke-width="2"/>
+        <text x="390" y="34" font-size="10.5" font-weight="700" fill="#0066cc" text-anchor="middle">L2</text>
+        <text x="390" y="90" font-size="11.5" font-weight="600" fill="#1d1d1f" text-anchor="middle">写班级版</text>
+        <text x="390" y="108" font-size="10.5" fill="#8e8e93" text-anchor="middle">你粘贴发送</text>
+      </g>
+      <g>
+        <circle cx="535" cy="60" r="9" fill="#e8f6f2" stroke="#7fc4b0" stroke-width="2"/>
+        <text x="535" y="34" font-size="10.5" font-weight="700" fill="#006b52" text-anchor="middle">确认</text>
+        <text x="535" y="90" font-size="11.5" font-weight="600" fill="#1d1d1f" text-anchor="middle">读到已发送</text>
+        <text x="535" y="108" font-size="10.5" fill="#8e8e93" text-anchor="middle">开始追踪</text>
+      </g>
+      <g>
+        <circle cx="680" cy="60" r="9" fill="#eaf2fe" stroke="#8fbdec" stroke-width="2"/>
+        <text x="680" y="34" font-size="10.5" font-weight="700" fill="#0066cc" text-anchor="middle">L2</text>
+        <text x="680" y="90" font-size="11.5" font-weight="600" fill="#1d1d1f" text-anchor="middle">D-3 催办</text>
+        <text x="680" y="108" font-size="10.5" fill="#8e8e93" text-anchor="middle">@ 还差的 11 人</text>
+      </g>
+      <g>
+        <circle cx="820" cy="60" r="9" fill="#f0eefd" stroke="#b3a9ea" stroke-width="2"/>
+        <text x="820" y="34" font-size="10.5" font-weight="700" fill="#4b3fc4" text-anchor="middle">L3</text>
+        <text x="820" y="90" font-size="11.5" font-weight="600" fill="#1d1d1f" text-anchor="middle">收齐归档</text>
+        <text x="820" y="108" font-size="10.5" fill="#8e8e93" text-anchor="middle">改名 + 核对</text>
+      </g>
+
+      <!-- 下方说明带 -->
+      <rect x="40" y="140" width="800" height="128" rx="8" fill="#fafafc" stroke="#efeff2"/>
+      <text x="60" y="164" font-size="11" font-weight="700" fill="#6c7076" letter-spacing="0.06em">这条链上，人只做了两件事</text>
+
+      <circle cx="72" cy="188" r="3.5" fill="#0066cc"/>
+      <text x="86" y="192" font-size="12" fill="#4b4b50">第 3 步：看一眼班级版通知，觉得没问题，<tspan font-weight="600" fill="#1d1d1f">复制粘贴发出</tspan></text>
+
+      <circle cx="72" cy="214" r="3.5" fill="#0066cc"/>
+      <text x="86" y="218" font-size="12" fill="#4b4b50">第 5 步：看一眼催办话术，觉得语气还行，<tspan font-weight="600" fill="#1d1d1f">复制粘贴发出</tspan></text>
+
+      <text x="72" y="248" font-size="11.5" fill="#8e8e93">其余全部自动：解析、算人头、写稿、追踪、算欠账、催办措辞、收齐核对、改名归档。</text>
+    </svg>
+  </div>
+
+  <p class="sub" style="margin-top:14px">
+    以前这条链要人做八件事，现在两件。<b>而且第二件只有在真的有人没交时才发生</b>——如果大家都按时交了，Agent 一句话都不会说。
+  </p>
+
+  <h3 class="sec">必须诚实面对的风险</h3>
+  <table>
+    <thead>
+      <tr><th style="width:24%">风险</th><th style="width:38%">为什么危险</th><th>怎么兜</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><b>解析错关键信息</b></td>
+        <td>把"12月15日"读成"12月5日"，全班的材料都白交。<b>这类错误一次就毁掉信任。</b></td>
+        <td>金额、日期、地点、人名四类字段强制人眼核对；界面上原消息与解析结果并排，不允许"后台静默入库"。</td>
+      </tr>
+      <tr>
+        <td><b>误判谁该交</b></td>
+        <td>算错应交名单，会去催不该催的人，社交成本极高。</td>
+        <td>名单永远可编辑；推断出的"符合条件的人"标注依据（绩点/年级来源），没依据的不进名单。</td>
+      </tr>
+      <tr>
+        <td><b>越权代发</b></td>
+        <td>Agent 自动在群里发言，说错话是人的责任，不是软件的责任。</td>
+        <td>架构上就不给对外发送的能力（连尝试都不做）。只到剪贴板为止。</td>
+      </tr>
+      <tr>
+        <td><b>隐私边界模糊</b></td>
+        <td>读全群消息本身就敏感，再叠加"分析谁没交"，容易越界。</td>
+        <td>全本地、不出网；每条自动决策留痕可查；提供"这个群不参与分析"的白名单。</td>
+      </tr>
+      <tr>
+        <td><b>自动化让人失去掌控</b></td>
+        <td>用久了不知道 Agent 在干什么，出事时无法追溯。</td>
+        <td>每个能力独立开关；一键"全部暂停"；留痕面板按时间倒序列出它做过的所有事。</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3 class="sec">落地顺序：先让它在"察觉"这一层变可靠</h3>
+  <table>
+    <thead>
+      <tr><th style="width:16%">阶段</th><th style="width:30%">做什么</th><th>为什么是这个顺序</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><b>一 · 地基</b></td>
+        <td>成员通讯录 + 附件去重归档</td>
+        <td>没有"人"就算不出欠账；没有干净归档，Agent 拿到的是一堆重名文件。这两个不做，上面全是空中楼阁。</td>
+      </tr>
+      <tr>
+        <td><b>二 · 察觉</b></td>
+        <td>学期节律 + 欠账扫描 + 晨间简报</td>
+        <td>只读不写，风险最低，但"它先开口"这件事本身就足以让人感到形态变了。<b>这是体验转折点。</b></td>
+      </tr>
+      <tr>
+        <td><b>三 · 代劳</b></td>
+        <td>通知转述 + 催办起草 + 纪要提炼</td>
+        <td>有了前两步的准确数据，写出来的东西才靠谱。顺序反了会产出大量垃圾草稿，反而劝退。</td>
+      </tr>
+      <tr>
+        <td><b>四 · 沉淀</b></td>
+        <td>学期档案 + 交接包 + 跨学期记忆</td>
+        <td>需要跑满一个学期才有数据。这是长期护城河，急不来。</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <footer>
+    核心判断：校园 Agent 的护城河不是模型能力，是<b>它同时看得见"通知"和"回应"</b>。
+    任何只看得到聊天记录一侧的工具，都算不出欠账，也就谈不上真正替人办事。
+    另：微信无官方发消息接口，本方案在架构上放弃对外代发，只做到剪贴板，这条红线不因需求而松动。
+  </footer>
+
+</div>
+</body>
+</html>

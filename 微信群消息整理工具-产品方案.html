@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>群语 · 微信群消息整理工具 产品方案</title>
+<style>
+:root{
+  --bg:#fbfbfa; --card:#ffffff; --ink:#1c1d1f; --ink2:#5a5f66; --ink3:#8b9097;
+  --line:#e6e6e3; --line2:#f0f0ed;
+  --blue:#2f6feb; --blue-bg:#eef4fe; --blue-line:#cfdffb;
+  --teal:#0f8a7e; --teal-bg:#eaf7f5; --teal-line:#c9e9e4;
+  --amber:#b06f00; --amber-bg:#fdf3e2; --amber-line:#f1ddb8;
+  --red:#c0392b; --red-bg:#fdeeec; --red-line:#f6d2cd;
+  --gray:#6b7280; --gray-bg:#f4f4f2;
+  --mono:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#16181b; --card:#1d2023; --ink:#e8e9ea; --ink2:#a6abb2; --ink3:#7c828a;
+    --line:#2e3237; --line2:#262a2e;
+    --blue:#6ea0ff; --blue-bg:#1b2537; --blue-line:#2c3a52;
+    --teal:#4fc7b8; --teal-bg:#16292a; --teal-line:#24403f;
+    --amber:#e0a44b; --amber-bg:#2a2317; --amber-line:#41341f;
+    --red:#f0786b; --red-bg:#2c1c1b; --red-line:#452825;
+    --gray:#9aa1a9; --gray-bg:#232629;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;
+  font-size:15px; line-height:1.75; letter-spacing:.01em;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:900px;margin:0 auto;padding:64px 28px 120px}
+
+/* header */
+.hero{padding-bottom:36px;border-bottom:1px solid var(--line);margin-bottom:52px}
+.kicker{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink3);font-weight:500}
+h1{font-size:34px;line-height:1.3;margin:14px 0 10px;font-weight:600;letter-spacing:-.01em}
+.hero p{color:var(--ink2);margin:0;font-size:15px;max-width:640px}
+.meta{margin-top:22px;display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--ink2);background:var(--card)}
+
+/* headings */
+h2{font-size:22px;font-weight:600;margin:64px 0 6px;letter-spacing:-.01em;scroll-margin-top:24px}
+h2 .num{color:var(--ink3);font-weight:500;font-size:14px;margin-right:10px;font-variant-numeric:tabular-nums}
+h3{font-size:16px;font-weight:600;margin:34px 0 10px;color:var(--ink)}
+h4{font-size:14px;font-weight:600;margin:22px 0 8px;color:var(--ink2)}
+.lead{color:var(--ink2);margin:8px 0 26px;font-size:15px;max-width:720px}
+p{margin:0 0 14px}
+strong{font-weight:600}
+em{font-style:normal;background:linear-gradient(transparent 62%, var(--amber-bg) 62%);padding:0 2px}
+
+/* callout */
+.note{border-left:3px solid var(--blue);background:var(--card);padding:16px 20px;border-radius:0 10px 10px 0;margin:22px 0;font-size:14px;color:var(--ink2)}
+.note.warn{border-left-color:var(--red)}
+.note.ok{border-left-color:var(--teal)}
+.note b{color:var(--ink)}
+.note-title{display:block;font-weight:600;color:var(--ink);margin-bottom:4px;font-size:13.5px}
+
+/* tables */
+table{width:100%;border-collapse:collapse;margin:18px 0 8px;font-size:13.5px}
+th{text-align:left;font-weight:600;font-size:12px;letter-spacing:.06em;color:var(--ink3);padding:0 12px 8px;border-bottom:1px solid var(--line);text-transform:uppercase}
+td{padding:11px 12px;border-bottom:1px solid var(--line2);vertical-align:top;color:var(--ink2)}
+td:first-child{color:var(--ink);font-weight:500}
+tr:last-child td{border-bottom:none}
+table.tight td,table.tight th{padding-left:10px;padding-right:10px}
+
+/* priority pills */
+.p{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border-radius:5px;letter-spacing:.04em;font-family:var(--mono)}
+.p0{background:var(--red-bg);color:var(--red);border:1px solid var(--red-line)}
+.p1{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-line)}
+.p2{background:var(--gray-bg);color:var(--gray);border:1px solid var(--line)}
+.tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:4px;background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-line);margin-left:4px}
+
+/* module card */
+.mod{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px;margin:16px 0}
+.mod-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.mod-head .id{font-family:var(--mono);font-size:12px;color:var(--ink3)}
+.mod-head h4{margin:0;font-size:15px;color:var(--ink)}
+.mod ul{margin:8px 0 0;padding-left:0;list-style:none}
+.mod li{position:relative;padding-left:16px;margin:5px 0;font-size:13.5px;color:var(--ink2)}
+.mod li:before{content:"";position:absolute;left:2px;top:11px;width:4px;height:4px;border-radius:50%;background:var(--ink3)}
+
+/* flow */
+.flow{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin:20px 0}
+.step{flex:1 1 120px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:120px}
+.step .n{font-family:var(--mono);font-size:11px;color:var(--blue);font-weight:600}
+.step .t{font-weight:600;font-size:13.5px;margin:3px 0 2px}
+.step .d{font-size:12px;color:var(--ink3);line-height:1.5}
+
+/* two col */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+@media(max-width:700px){.cols{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.panel h4{margin:0 0 8px;font-size:14px}
+.panel ul{margin:0;padding-left:18px}
+.panel li{font-size:13.5px;color:var(--ink2);margin:4px 0}
+
+/* redline list */
+.redline{background:var(--red-bg);border:1px solid var(--red-line);border-radius:12px;padding:18px 22px;margin:20px 0}
+.redline ol{margin:0;padding-left:20px}
+.redline li{font-size:13.5px;color:var(--ink);margin:7px 0}
+.redline li span{color:var(--ink2)}
+
+/* roadmap */
+.road{position:relative;margin:24px 0 0;padding-left:26px}
+.road:before{content:"";position:absolute;left:6px;top:8px;bottom:12px;width:1px;background:var(--line)}
+.road-item{position:relative;margin-bottom:26px}
+.road-item:before{content:"";position:absolute;left:-24px;top:7px;width:9px;height:9px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue)}
+.road-item.v:before{border-color:var(--ink3)}
+.road-item .ver{font-family:var(--mono);font-size:12px;color:var(--blue);font-weight:600}
+.road-item.v .ver{color:var(--ink3)}
+.road-item .goal{font-weight:600;font-size:14.5px;margin:2px 0 4px}
+.road-item .body{font-size:13.5px;color:var(--ink2)}
+.road-item .body b{color:var(--ink);font-weight:600}
+
+/* footnote */
+.foot{margin-top:80px;padding-top:24px;border-top:1px solid var(--line);font-size:12px;color:var(--ink3)}
+hr{border:none;border-top:1px solid var(--line);margin:52px 0}
+
+/* TOC */
+.toc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 24px;margin:0 0 8px}
+.toc ol{margin:0;padding-left:20px;columns:2;column-gap:32px}
+@media(max-width:600px){.toc ol{columns:1}}
+.toc li{font-size:13.5px;margin:5px 0;color:var(--ink2)}
+.toc a{color:inherit;text-decoration:none;border-bottom:1px solid transparent}
+.toc a:hover{border-bottom-color:var(--ink3)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="kicker">Product Brief · v1.0</div>
+  <h1>群语 —— 把微信群里"刷过去就没了"的信息，变成能找、能查、能交付的东西</h1>
+  <p>一款面向个人与小团队的群消息整理工具：本地优先、只处理用户有权处理的数据、以"结构化抽取"而非"聊天存档"为核心价值。</p>
+  <div class="meta">
+    <span class="chip">产品定位与边界</span>
+    <span class="chip">用户场景</span>
+    <span class="chip">功能清单 P0/P1/P2</span>
+    <span class="chip">产品流程</span>
+    <span class="chip">合规红线</span>
+    <span class="chip">MVP 与迭代</span>
+  </div>
+</header>
+
+<nav class="toc">
+  <ol>
+    <li><a href="#c1">一句话结论</a></li>
+    <li><a href="#c2">目标用户与核心场景</a></li>
+    <li><a href="#c3">功能清单（按模块 · 分优先级）</a></li>
+    <li><a href="#c4">产品主流程</a></li>
+    <li><a href="#c5">关键子流程设计</a></li>
+    <li><a href="#c6">隐私保护与权限控制</a></li>
+    <li><a href="#c7">能不能"直接连入微信"：五条路线与代价</a></li>
+    <li><a href="#c8">模块划分与系统架构</a></li>
+    <li><a href="#c9">MVP 范围与优先级</a></li>
+    <li><a href="#c10">迭代路线与衡量指标</a></li>
+    <li><a href="#c11">主要风险与开放问题</a></li>
+  </ol>
+</nav>
+
+<h2 id="c1"><span class="num">01</span>一句话结论</h2>
+<p class="lead">这个产品真正的对手不是"别的整理工具"，而是<em>微信本身的搜索框</em>和<em>用户自己的懒惰</em>。所以要赢，不能靠"存得更多"，只能靠"更快地给出可用的结果"。</p>
+
+<div class="note ok">
+  <span class="note-title">核心判断（三条，决定后面所有取舍）</span>
+  <p style="margin:0 0 8px">① <b>价值在"抽取"不在"保存"。</b>用户不缺记录，缺的是"上次那个报名表在哪个群""谁说过报价多少""这周有哪些待办"。产品必须把消息流变成<b>事件卡 / 待办 / 文件 / 结论</b>这四类可操作对象。</p>
+  <p style="margin:0 0 8px">② <b>合规决定形态，形态决定成本。</b>个人微信没有官方消息接口，凡"自动抓群"的实现必属协议逆向、客户端 Hook 或读屏。<b>"全自动 + 合法"只有一个交点：企业微信会话存档（覆盖客户群）。</b>因此这个产品要么做成本地工具，要么做成 B 端服务，没有第三条路。（详见第 07 节）</p>
+  <p style="margin:0">③ <b>默认本地、默认离线、默认脱敏。</b>群聊数据是"多人共同产生的"，包含大量第三方个人信息。一旦上云做集中存储，就从工具问题变成数据处理者责任问题。</p>
+</div>
+
+<h2 id="c2"><span class="num">02</span>目标用户与核心场景</h2>
+<p class="lead">先服务"一个人替一群人记事"的角色——他们有明确交付物、有付费理由、也对合规最敏感。纯潜水用户留存差，不作为首发人群。</p>
+
+<h3>用户分层</h3>
+<table>
+  <thead><tr><th style="width:22%">人群</th><th style="width:26%">典型身份</th><th style="width:30%">核心痛点</th><th>付费意愿</th></tr></thead>
+  <tbody>
+    <tr><td>社群运营者<br><span class="tag">首发主战场</span></td><td>团长、班主任、HR、活动组织者、行业社群群主</td><td>每天几百条消息，要出报名表、要回答重复问题、要盯截止时间；换人接手就断档</td><td>高（省人力=直接省钱）</td></tr>
+    <tr><td>信息重度消费者</td><td>投研、销售、采购、求职者、行业研究者</td><td>群是信息源但不可检索；看到有价值的内容只能截图，回头找不到</td><td>中高</td></tr>
+    <tr><td>小团队协作</td><td>项目组、外包团队（企业微信/微信群混用）</td><td>决策散落在群里，没有纪要；离职交接即失忆</td><td>高（B 端可走会话存档）</td></tr>
+    <tr><td>取证/复盘需求</td><td>维权、纠纷、验收对账</td><td>需要时间线完整、不可篡改的记录</td><td>低（低频但刚需）</td></tr>
+  </tbody>
+</table>
+
+<h3>六个核心场景（按"用户真正想完成的事"描述）</h3>
+<table class="tight">
+  <thead><tr><th style="width:24%">场景</th><th style="width:38%">用户动作</th><th>成功标准</th></tr></thead>
+  <tbody>
+    <tr><td>① 爬楼补课</td><td>离开两小时，回来面对 600 条消息，只想看"发生了什么 + 需要我做什么"</td><td>30 秒读完一份带结论和时间线的摘要，不遗漏 @我 和决策</td></tr>
+    <tr><td>② 捞关键信息</td><td>翻遍聊天记录找"上次那个报价单""谁发的地址""报名链接"</td><td>一个搜索框，按群/人/时间/文件类型收敛，3 次点击内命中</td></tr>
+    <tr><td>③ 出交付物</td><td>把群里的接龙/报名/投票整理成表格，或把讨论整理成纪要</td><td>一键导出 Excel/文档，字段规整可直接使用</td></tr>
+    <tr><td>④ 盯待办与截止</td><td>怕漏掉"周五前交材料""明天 10 点开会"</td><td>自动识别时间承诺，生成待办清单并提醒</td></tr>
+    <tr><td>⑤ 沉淀为知识</td><td>同一问题被反复问，答案沉在历史消息里</td><td>形成群内 FAQ / 知识卡，可回贴、可复用</td></tr>
+    <tr><td>⑥ 交接与留痕</td><td>换人接手、需要证明"当时是这么说的"</td><td>按时间段导出完整时间线，带来源定位与完整性校验</td></tr>
+  </tbody>
+</table>
+
+<div class="note">
+  <span class="note-title">场景取舍</span>
+  <p style="margin:0">① ② ③ 是<b>高频、强刚需、能直接验证价值</b>的，进 MVP；④ 是差异化钩子，放进 V0.2；⑤ 需要规模效应，V1.0 之后；⑥ 单独做成"留痕模式"，因为它的合规要求最重（不可篡改、可公证），不要和日常整理混在一起做。</p>
+</div>
+
+<h2 id="c3"><span class="num">03</span>功能清单（按模块 · 分优先级）</h2>
+<p class="lead">
+  <span class="p p0">P0</span> MVP 必须有，缺了产品不成立　
+  <span class="p p1">P1</span> 第一个版本内补齐，决定留存　
+  <span class="p p2">P2</span> 规模化阶段，决定商业天花板
+</p>
+
+<div class="mod">
+  <div class="mod-head"><span class="id">M1</span><h4>接入与导入</h4></div>
+  <ul>
+    <li>手动粘贴导入：粘贴一段聊天记录，自动按发言人行、时间行切分 <span class="p p0">P0</span></li>
+    <li>文件导入：支持 .txt / .csv / .html / .json 聊天导出文件，字段映射向导 <span class="p p0">P0</span></li>
+    <li>剪贴板监听（用户显式开启）：连续复制多条消息自动汇总为一批 <span class="p p1">P1</span></li>
+    <li>屏幕截图导入（OCR）：识别"合并转发"长截图 <span class="p p2">P2</span></li>
+    <li>企业微信会话存档 API 接入：官方加密 API，全量/增量同步，覆盖客户群（B 端形态下为 P0，见 07.3）<span class="p p0">P0</span><span class="p p2" style="margin-left:4px">C端不做</span></li>
+    <li>采集守护与增量续传：seq 断点、失败重试、同步状态看板与异常告警 <span class="p p1">P1</span></li>
+    <li>导入预览与校对：先解析、后确认，允许用户修正发言人/时间再落库 <span class="p p0">P0</span></li>
+  </ul>
+</div>
+
+<div class="mod">
+  <div class="mod-head"><span class="id">M2</span><h4>清洗、归一与去重</h4></div>
+  <ul>
+    <li>消息归一化：统一时间格式、发言人别名合并（"老王/@王工/王建国"→同一人） <span class="p p0">P0</span></li>
+    <li>噪音过滤：系统提示、撤回提示、进群欢迎、红包、拍一拍、纯表情 <span class="p p0">P0</span></li>
+    <li>精确去重：内容指纹（发送人+时间+正文归一化后的哈希） <span class="p p0">P0</span></li>
+    <li>近似去重：SimHash/MinHash 识别"同一段话被多次转发/重复粘贴" <span class="p p1">P1</span></li>
+    <li>结构还原：合并转发拆条、引用回复挂接父消息、@关系抽取 <span class="p p1">P1</span></li>
+    <li>附件去重与失效标记：图片/文件按哈希归并，标注"已过期/无法下载" <span class="p p1">P1</span></li>
+    <li>冲突处理 UI：重复项并排对比，支持"保留/合并/丢弃"，且可回滚 <span class="p p1">P1</span></li>
+  </ul>
+</div>
+
+<div class="mod">
+  <div class="mod-head"><span class="id">M3</span><h4>存储与索引</h4></div>
+  <ul>
+    <li>本地嵌入式库（SQLite）+ 全文索引（FTS5，中文分词） <span class="p p0">P0</span></li>
+    <li>原始层不可变：导入的原文永久保留，所有加工结果可重建 <span class="p p0">P0</span></li>
+    <li>数据目录可视化与一键备份/还原 <span class="p p1">P1</span></li>
+    <li>向量索引（本地 embedding）用于语义检索 <span class="p p2">P2</span></li>
+  </ul>
+</div>
+
+<div class="mod">
+  <div class="mod-head"><span class="id">M4</span><h4>组织、分类与标签</h4></div>
+  <ul>
+    <li>按群 / 联系人 / 时间（日/周/月/自定义区间）三维筛选 <span class="p p0">P0</span></li>
+    <li>自定义标签体系（标签组 + 多标签），支持批量打标 <span class="p p0">P0</span></li>
+    <li>会话视图：单群时间线、单联系人跨群发言汇总 <span class="p p0">P0</span></li>
+    <li>主题自动聚类：规则（关键词/正则）→ 语义聚类 → 大模型命名 <span class="p p1">P1</span></li>
+    <li>智能分类桶：通知/接龙报名/文件/问答/闲聊/广告，可训练本地规则 <span class="p p1">P1</span></li>
+    <li>收藏与置顶、星标消息、稍后读队列 <span class="p p1">P1</span></li>
+  </ul>
+</div>
+
+<div class="mod">
+  <div class="mod-head"><span class="id">M5</span><h4>搜索与检索</h4></div>
+  <ul>
+    <li>关键词全文检索 + 结果高亮 + 定位到原始上下文 <span class="p p0">P0</span></li>
+    <li>组合过滤：关键词 × 群 × 人 × 时间 × 类型（文字/图片/文件/链接） <span class="p p0">P0</span></li>
+    <li>搜索历史与保存的检索条件（"我的常用查询"） <span class="p p1">P1</span></li>
+    <li>语义搜索：用自然语言问"上次谁提过涨价" <span class="p p2">P2</span></li>
+    <li>群内问答（RAG）：基于本群历史消息作答，答案必须带出处 <span class="p p2">P2</span></li>
+  </ul>
+</div>
+
+<div class="mod">
+  <div class="mod-head"><span class="id">M6</span><h4>智能抽取与摘要</h4></div>
+  <ul>
+    <li>规则抽取：手机号、地址、金额、日期、链接、文件、报名接龙字段 <span class="p p0">P0</span></li>
+    <li>分段摘要：按时间窗或话题边界生成"发生了什么 + 结论 + 待办"三段式 <span class="p p1">P1</span></li>
+    <li>@我 与"点名提问"汇总：谁在等你回复 <span class="p p1">P1</span></li>
+    <li>待办与截止时间识别，导出到日历/清单 <span class="p p1">P1</span></li>
+    <li>LLM 摘要：默认关闭，需用户显式授权；支持本地模型或自带 Key <span class="p p1">P1</span></li>
+    <li>结论/决策卡：从讨论里抽"定了什么、谁定的、什么时候" <span class="p p2">P2</span></li>
+  </ul>
+</div>
+
+<div class="mod">
+  <div class="mod-head"><span class="id">M7</span><h4>归档与生命周期</h4></div>
+  <ul>
+    <li>归档到"项目/主题"文件夹，脱离原群仍可检索 <span class="p p1">P1</span></li>
+    <li>自动归档规则：某群 N 天无新消息 → 冷归档 <span class="p p2">P2</span></li>
+    <li>保留策略：按群/标签设置保留期，到期提醒清理 <span class="p p1">P1</span></li>
+    <li>回收站与彻底删除（含索引同步清理） <span class="p p0">P0</span></li>
+    <li>导出包完整性校验（哈希清单），用于交接与留痕 <span class="p p2">P2</span></li>
+  </ul>
+</div>
+
+<div class="mod">
+  <div class="mod-head"><span class="id">M8</span><h4>导出与分发</h4></div>
+  <ul>
+    <li>导出 Markdown / TXT / CSV / Excel / PDF，可选带时间线 <span class="p p0">P0</span></li>
+    <li>导出脱敏：手机号/微信号/住址打码，可配置白名单 <span class="p p0">P0</span></li>
+    <li>结构化导出模板：接龙表、报名表、问题清单、会议纪要 <span class="p p1">P1</span></li>
+    <li>分享链接（本地生成、可选有效期与口令） <span class="p p2">P2</span></li>
+    <li>回贴到微信：把整理结果生成一段可复制文本/图片卡片 <span class="p p1">P1</span></li>
+  </ul>
+</div>
+
+<div class="mod">
+  <div class="mod-head"><span class="id">M9</span><h4>账号、权限与合规中心</h4></div>
+  <ul>
+    <li>本地工作区（默认不登录即可用）+ 可选账号同步 <span class="p p0">P0</span></li>
+    <li>数据分级与"敏感群"标记，敏感群默认禁止上云/禁 LLM <span class="p p0">P0</span></li>
+    <li>操作审计日志：谁在何时导入、查看、导出、删除了什么 <span class="p p1">P1</span></li>
+    <li>团队空间与角色权限（管理员/编辑/只读/仅本人可见） <span class="p p2">P2</span></li>
+    <li>一键导出我的全部数据 / 一键彻底注销（可携带权与删除权） <span class="p p0">P0</span></li>
+  </ul>
+</div>
+
+<h2 id="c4"><span class="num">04</span>产品主流程</h2>
+<p class="lead">全链路只有一条主干，但每一段都遵守同一个原则：<b>原始数据不可变，加工结果可重算</b>。这样模型换代、规则调整、去重策略升级时，不需要重新导入。</p>
+
+<div class="flow">
+  <div class="step"><div class="n">STEP 1</div><div class="t">接入</div><div class="d">粘贴 / 文件 / 截图 / 官方 API，先入"待处理区"</div></div>
+  <div class="step"><div class="n">STEP 2</div><div class="t">解析校对</div><div class="d">切分发言人时间，预览纠错，确认归属群</div></div>
+  <div class="step"><div class="n">STEP 3</div><div class="t">清洗去重</div><div class="d">归一化、噪音过滤、指纹比对、结构还原</div></div>
+  <div class="step"><div class="n">STEP 4</div><div class="t">抽取打标</div><div class="d">实体/待办/附件抽取，自动分类与主题聚类</div></div>
+  <div class="step"><div class="n">STEP 5</div><div class="t">索引归档</div><div class="d">全文与向量索引，按规则归档到项目</div></div>
+  <div class="step"><div class="n">STEP 6</div><div class="t">消费输出</div><div class="d">搜索、摘要、待办、导出、回贴</div></div>
+</div>
+
+<h4>用户视角的三条最短路径</h4>
+<table class="tight">
+  <thead><tr><th style="width:16%">主路径</th><th style="width:44%">旅程</th><th>关键体验指标</th></tr></thead>
+  <tbody>
+    <tr><td>A. 首次使用<br>（求"哇"）</td><td>打开即用 → 粘贴 200 条群消息 → 10 秒后看到"3 条通知 / 1 个接龙 8 人 / 5 个文件 / 2 个待办" → 一键导出表格</td><td>首次价值时间 &lt; 60 秒，全程零配置</td></tr>
+    <tr><td>B. 日常检索<br>（求"快"）</td><td>Cmd/Ctrl+K 唤起 → 输入"报价" → 结果带群名/时间/发言人 → 回车跳到原上下文</td><td>从唤起到定位 &lt; 5 秒</td></tr>
+    <tr><td>C. 交付整理<br>（求"准"）</td><td>选定时间区间与群 → 生成摘要草稿 → 人工微调 → 导出带时间线的 PDF/Excel</td><td>整理 1 次从 40 分钟降到 5 分钟</td></tr>
+  </tbody>
+</table>
+
+<h2 id="c5"><span class="num">05</span>关键子流程设计</h2>
+
+<h3>5.1 去重清洗：为什么不能只做 MD5</h3>
+<p>群消息的重复有四种形态，处理策略完全不同，这也是这个产品最容易做浅、也最容易做出差距的地方。</p>
+<table class="tight">
+  <thead><tr><th style="width:18%">重复类型</th><th style="width:30%">例子</th><th style="width:26%">识别方法</th><th>处理</th></tr></thead>
+  <tbody>
+    <tr><td>完全重复</td><td>同一批记录被导入两次</td><td>归一化文本 + 发言人 + 时间戳的哈希</td><td>静默丢弃，计入"已合并 N 条"</td></tr>
+    <tr><td>跨群转发</td><td>同一通知发在 3 个群</td><td>正文 SimHash 相似度 &gt; 0.9</td><td>保留多条，但聚成一个"事件"</td></tr>
+    <tr><td>合并转发拆条</td><td>转发记录里套着原消息</td><td>结构解析：识别嵌套层级与原始时间</td><td>拆成独立消息并建立父子关系</td></tr>
+    <tr><td>引用与追述</td><td>"接上条""同意楼上"</td><td>引用 ID 解析 + 上下文窗口</td><td>挂到父消息，摘要时合并成一串</td></tr>
+  </tbody>
+</table>
+<div class="note warn">
+  <span class="note-title">易错点</span>
+  <p style="margin:0">去重<b>不能静默删除</b>。用户对"我的记录少了"极度敏感，正确做法是：默认合并但保留可展开的"原始副本"入口，并在列表上显示合并徽标。所有清洗动作必须可回滚——这是信任的地基。</p>
+</div>
+
+<h3>5.2 分类：三层漏斗，不要一上来就上大模型</h3>
+<div class="flow">
+  <div class="step"><div class="n">L1</div><div class="t">规则层</div><div class="d">关键词、正则、消息类型。覆盖 60% 且零成本、可解释</div></div>
+  <div class="step"><div class="n">L2</div><div class="t">统计层</div><div class="d">TF-IDF/聚类找话题簇，按参与人重叠度切分"讨论串"</div></div>
+  <div class="step"><div class="n">L3</div><div class="t">语义层</div><div class="d">embedding 聚类 + LLM 命名与归类，只处理 L1/L2 不确定的残差</div></div>
+</div>
+<p>理由：LLM 有成本、有隐私外发风险、有不稳定输出。把 80% 的确定性工作交给规则和统计，剩下的才交给模型，既省钱又能保证结果可复现、可解释、可申诉。</p>
+
+<h3>5.3 摘要：三段式 + 强制带出处</h3>
+<p>摘要最容易变成"看起来很顺但没用"的废话。约束三条：</p>
+<div class="panel">
+  <ul>
+    <li><b>固定三段结构：</b>发生了什么（时间线）／结论与决策（谁定的）／需要我做什么（待办 + 截止）。缺一段就算不合格。</li>
+    <li><b>每句话挂来源：</b>点击可跳回原始消息，无法定位的内容不进入摘要——这条能挡掉 90% 的模型幻觉。</li>
+    <li><b>只摘要"值得读的"：</b>先按信息密度筛掉寒暄和表情，再送模型，成本可降一个量级。</li>
+  </ul>
+</div>
+
+<h3>5.4 导出：模板化是差异化</h3>
+<p>通用导出（Markdown/PDF）只是及格线。真正让运营者愿付费的是<em>结构化模板</em>：接龙→带序号和联系方式的表；报名→去重后的人名单；问答→问题-答案对；会议→按发言人和议题分组的纪要。每个模板都是一次"把非结构化聊死的数据变成可直接交付的文件"。</p>
+
+<h2 id="c6"><span class="num">06</span>隐私保护与权限控制</h2>
+<p class="lead">群聊数据的特殊性在于：<b>用户能看到的，不等于用户有权处置的。</b>整理者只是参与者，不是数据所有者。产品设计必须默认这个前提。</p>
+
+<h3>数据分级（决定每类数据能去哪）</h3>
+<table class="tight">
+  <thead><tr><th style="width:14%">级别</th><th style="width:32%">内容</th><th style="width:27%">允许位置</th><th>默认策略</th></tr></thead>
+  <tbody>
+    <tr><td>L1 公开</td><td>群公告、公开链接、公开文件</td><td>本地 / 云端 / 导出</td><td>可直接使用</td></tr>
+    <tr><td>L2 内部</td><td>一般讨论、日程、工作安排</td><td>本地 / 加密云端</td><td>需登录态，默认不同步</td></tr>
+    <tr><td>L3 敏感</td><td>手机号、住址、身份证、金额、健康、未成年人信息</td><td>仅本地；导出强制脱敏</td><td>禁止外发模型，导出打码</td></tr>
+    <tr><td>L4 禁止</td><td>他人明确要求保密的私聊内容、涉密材料</td><td>不入库</td><td>导入时提示并拒绝</td></tr>
+  </tbody>
+</table>
+
+<h3>权限控制矩阵</h3>
+<table class="tight">
+  <thead><tr><th style="width:20%">能力</th><th style="width:20%">数据所有者</th><th style="width:20%">团队成员（编辑）</th><th style="width:20%">只读成员</th><th>外部链接</th></tr></thead>
+  <tbody>
+    <tr><td>查看原文</td><td>全部</td><td>按其被授权群</td><td>仅摘要</td><td>不可</td></tr>
+    <tr><td>导出</td><td>可</td><td>需审批</td><td>不可</td><td>不可</td></tr>
+    <tr><td>删除/彻底销毁</td><td>可</td><td>仅自己导入的</td><td>不可</td><td>不可</td></tr>
+    <tr><td>调用 LLM 摘要</td><td>按群级开关</td><td>跟随群设置</td><td>不可</td><td>不可</td></tr>
+  </tbody>
+</table>
+
+<div class="note ok">
+  <span class="note-title">四条硬性设计约束</span>
+  <p style="margin:0 0 6px">① <b>本地优先：</b>默认零上传，所有加工在本机完成；联网能力（LLM、同步）必须显式开启，且能看到"将要发送什么"的预览。</p>
+  <p style="margin:0 0 6px">② <b>最小必要：</b>只存用户主动导入的内容，不做后台全量抓取、不做通讯录/相册等无关权限索取。</p>
+  <p style="margin:0 0 6px">③ <b>分享即脱敏：</b>任何导出与分享动作，默认对第三方个人信息打码，并给出"本次含 N 条他人隐私信息"的提示。</p>
+  <p style="margin:0">④ <b>可携带、可销毁：</b>一键导出全部数据、一键彻底删除（含索引与缓存），并给出删除完成回执。</p>
+</div>
+
+<h2 id="c7"><span class="num">07</span>能不能"直接连入微信"：五条路线与真实代价</h2>
+<p class="lead">"不用用户输入、直接连入微信看消息"——这不是工程量问题，而是产品形态问题。它决定这是一款本地工具、一个企业服务，还是一桩带刑事风险的生意。先把账算清楚。</p>
+
+<h3>7.1 关键事实：个人微信从来就没有消息读取接口</h3>
+<p>微信开放平台只对公众号、小程序、企业微信开放能力，<b>从未向个人微信账号开放任何消息读取 API</b>。所以"直接连入个人微信"在工程上只剩三条路：改客户端、伪造协议、读屏幕。前两条都已在司法实践中被明确否定，第一条还直接构成犯罪。</p>
+
+<table>
+  <thead><tr><th style="width:17%">路线</th><th style="width:23%">技术原理</th><th style="width:9%">自动化</th><th>真实代价</th></tr></thead>
+  <tbody>
+    <tr><td><b>A. 手动 / 半自动导入</b></td><td>用户复制、导入导出文件、上传截图</td><td>低</td><td>完全合规，但用户有操作成本。<b>这是唯一"零法律风险"的路</b>，也是现在方案里的 P0</td></tr>
+    <tr><td><b>B. 企业微信会话存档</b><br><span class="p p0">唯一合法全自动</span></td><td>官方加密 API 拉取，覆盖内部群与<b>客户群（含微信用户）</b></td><td>全自动</td><td>需企业认证、付费许可、员工与客户告知同意。合规明确，但形态只能是 B 端</td></tr>
+    <tr><td><b>C. 读本地库 / 客户端 Hook</b><br><span class="p p1" style="background:var(--red-bg);color:var(--red);border-color:var(--red-line)">高危</span></td><td>解密本地 SQLite、注入进程、Hook 收发函数</td><td>全自动</td><td>破解技术保护措施，违反平台协议；对外提供可构成《刑法》285 条第 3 款。封号后微信号不可恢复</td></tr>
+    <tr><td><b>D. 协议逆向 / 伪造客户端</b><br><span class="p p1" style="background:var(--red-bg);color:var(--red);border-color:var(--red-line)">已有刑事判例</span></td><td>伪造 iPad/网页端与服务器通信，绕过风控</td><td>全自动</td><td>判例最重：多人获刑 1–3 年并处罚金，公司实控人与技术负责人同责</td></tr>
+    <tr><td><b>E. 窗口级 UI 自动化</b></td><td>无障碍/UIA 读控件树，或截图 OCR</td><td>半自动</td><td>不破解加密、风险相对最低，但仍违反平台协议，且只能在窗口可见时工作、稳定性差</td></tr>
+  </tbody>
+</table>
+
+<h3>7.2 不是"可能违规"，是"已经有判决"</h3>
+<div class="cols">
+  <div class="panel">
+    <h4>民事：不正当竞争，判赔到千万级</h4>
+    <ul>
+      <li>深圳中院"数据精灵"案：首例开发推广微信外挂高额判赔，认定破坏微信商业模式与运行稳定性，构成不正当竞争。</li>
+      <li>腾讯诉武汉骏网：群控软件被裁定立即停止销售、宣传与推广。</li>
+      <li>腾讯诉浙江搜道 / 聚客通（杭州铁路运输法院）：入选最高法 2022 年反不正当竞争典型案例，适用《反不正当竞争法》第 12 条第 2 款第 4 项。</li>
+    </ul>
+  </div>
+  <div class="panel">
+    <h4>刑事：提供侵入、非法控制计算机信息系统程序、工具罪</h4>
+    <ul>
+      <li>潮州"云如意"案：5 人判 2–3 年并处罚金，认定其伪造客户端与服务器通信、绕过功能限制。</li>
+      <li>松溪案〔(2020)闽0724刑初49号〕：适用《刑法》285 条第 3 款，判处实刑。</li>
+      <li>云和县案：33 人被判刑，涉案充值 4000 余万元，库内 15 万微信号、38 万微信群数据。</li>
+    </ul>
+  </div>
+</div>
+<div class="note warn">
+  <span class="note-title">这些判例的共同点，正好命中"自动读群消息"</span>
+  <p style="margin:0 0 8px">判决认定的核心行为是：<b>未经授权、绕过软件安全保护措施、实现官方不具备的自动化能力</b>。而"持续读取群消息"必然要突破同样的技术屏障，所以在司法评价上很难与群控/外挂切割开。</p>
+  <p style="margin:0">尤其注意：<b>风险随"是否对外提供"陡增。</b>自用不外发，主要是封号（微信号与客户资产归零，且不可申诉）；一旦做成产品售卖、分发、上架、投流，就落入"提供程序、工具"的构成要件，且技术负责人与实控人一并获刑——判例里写得很清楚。</p>
+</div>
+
+<h3>7.3 唯一合法的"全自动"通道：企业微信会话存档</h3>
+<p>如果你的核心诉求是"零人工、持续、自动地把群消息收进来"，官方唯一给的答案就是它。而且它<b>覆盖客户群</b>——也就是企业微信群里那些用微信加入的外部客户，这恰好命中"整理微信群消息"的场景。</p>
+<table class="tight">
+  <thead><tr><th style="width:18%">维度</th><th>实际情况</th></tr></thead>
+  <tbody>
+    <tr><td>覆盖范围</td><td>员工内部单聊与群聊、员工与外部客户单聊、<b>客户群（外部群）群聊</b>；文字、图片、语音、文件、视频、小程序、转账，撤回与删除的消息同样留存</td></tr>
+    <tr><td>开通前提</td><td>企业微信完成企业认证 + 超级管理员 + 盖章《开通确认函》提交审核（通常 1–3 个工作日）+ 购买存档许可（按席位年费，量级在千元/人/年）</td></tr>
+    <tr><td>告知义务</td><td>官方会在会话窗口向员工与外部客户推送"会话内容已存档"提示，<b>不能屏蔽</b>。屏蔽告知等于把合规通道做成偷录，反而制造风险</td></tr>
+    <tr><td>数据形态</td><td>只给加密 API，<b>官方不带可视化界面</b>——需要自行解密、落库、建索引、做检索与展示。这正是产品的价值空间</td></tr>
+    <tr><td>边界</td><td>仅对开通之后产生的消息生效，<b>历史记录不可回溯</b>；留存范围、期限、查看权限需在企业制度中约定并留痕</td></tr>
+  </tbody>
+</table>
+<div class="note ok">
+  <span class="note-title">这意味着产品重心的转移</span>
+  <p style="margin:0">接入不再是难点，<b>难点变成"从持续流入的消息流里抽取可交付的东西"</b>——解析、去重、分类、检索、摘要、导出。前面 01–06 节设计的 M2–M8 全部原样成立，只是 M1 从"文件导入"换成"API 同步"，并且多了采集监控、增量续传、多租户权限三件事。</p>
+</div>
+
+<h3>7.4 三种产品形态，必须先选一个</h3>
+<table>
+  <thead><tr><th style="width:20%">形态</th><th style="width:22%">接入方式</th><th style="width:28%">代价</th><th>是否建议</th></tr></thead>
+  <tbody>
+    <tr><td><b>① 内部自用工具</b><br>不分发、不售卖</td><td>C / D / E 任一</td><td>封号（资产归零）、民事风险自担；不能商业化、不能融资</td><td>只适合"自己真的要用"，且能承受微信号报废</td></tr>
+    <tr><td><b>② B 端服务（企微存档）</b><br>推荐主线</td><td>B</td><td>需企业资质与客户配合、有告知成本、决策链长</td><td><b>建议</b>。唯一能"全自动 + 合法 + 可规模化收费"的组合</td></tr>
+    <tr><td><b>③ C 端个人微信采集产品</b></td><td>C / D</td><td>刑事风险、平台诉讼、应用商店上架与投流均不可行、无法融资</td><td>不建议。这不是"擦边"，是判例明确的地带</td></tr>
+  </tbody>
+</table>
+
+<h3>合规红线</h3>
+<div class="redline">
+  <ol>
+    <li><b>不做自动抓取群消息。</b><span>不提供任何绕过微信客户端安全机制的采集能力，不提供"监控他人群"的功能。</span></li>
+    <li><b>不默认上云。</b><span>不使用用户群消息训练模型；不做跨用户的数据聚合与画像。</span></li>
+    <li><b>处理第三方个人信息需有依据。</b><span>同群其他成员的发言属于他人个人信息。产品应提供"仅整理我自己的发言""导出前统一脱敏"等降风险选项，并在用户协议中明确责任边界。</span></li>
+    <li><b>敏感个人信息单独同意。</b><span>涉及手机号、身份证、健康、金融账户、14 岁以下未成年人信息的，导入时单独提示，默认禁止外发。</span></li>
+    <li><b>数据不出境。</b><span>涉及境外模型的调用一律默认关闭；如需使用，明确提示并取得单独同意。</span></li>
+    <li><b>满足可携带与删除权。</b><span>《个人信息保护法》第 45、47 条要求的导出与删除能力，必须是产品功能而非客服流程。</span></li>
+  </ol>
+</div>
+
+<h2 id="c8"><span class="num">08</span>模块划分与系统架构</h2>
+<p class="lead">架构上按"能不能被替换"来切：采集方式、去重算法、摘要模型都是会变的，必须做成可插拔；而原始数据模型和索引结构是地基，一旦定错，后面全部返工。</p>
+
+<div class="flow">
+  <div class="step"><div class="n">01</div><div class="t">接入层</div><div class="d">插件式 ImportProvider：粘贴/文件/截图/企微 API</div></div>
+  <div class="step"><div class="n">02</div><div class="t">归一化层</div><div class="d">统一 Message Schema，做清洗去重还原</div></div>
+  <div class="step"><div class="n">03</div><div class="t">存储层</div><div class="d">SQLite 原文 + FTS 索引 + 向量库（可选）</div></div>
+  <div class="step"><div class="n">04</div><div class="t">能力层</div><div class="d">分类/抽取/摘要/检索，Provider 可插拔</div></div>
+  <div class="step"><div class="n">05</div><div class="t">交付层</div><div class="d">视图、搜索 UI、模板导出、分享</div></div>
+  <div class="step"><div class="n">06</div><div class="t">治理层</div><div class="d">权限、审计、脱敏、备份、合规开关</div></div>
+</div>
+
+<h3>三层数据模型</h3>
+<table class="tight">
+  <thead><tr><th style="width:16%">层</th><th style="width:32%">存什么</th><th style="width:16%">可变性</th><th>作用</th></tr></thead>
+  <tbody>
+    <tr><td>原始层<br>Raw</td><td>导入原文、原始时间、原始发送人、附件哈希</td><td>不可变，只追加</td><td>一切争议的最终依据；所有上层可从它重建</td></tr>
+    <tr><td>事件层<br>Event</td><td>清洗后的消息、去重合并关系、引用/转发父子链、抽取出的实体与待办</td><td>可重算</td><td>检索与筛选的主要对象</td></tr>
+    <tr><td>知识层<br>Knowledge</td><td>主题、摘要、决策卡、FAQ、标签</td><td>可重建、可人工修订</td><td>面向人的交付物，允许人工覆盖模型结果</td></tr>
+  </tbody>
+</table>
+<div class="note">
+  <span class="note-title">为什么一定要分三层</span>
+  <p style="margin:0">模型半年换一次，去重算法会升级，分类体系会被用户改。如果把这些加工结果直接写回原文，任何一次升级都意味着"重导一遍 + 用户白干一轮"。分层后，升级只是<b>跑一次离线重建任务</b>，用户的人工修订（标签、摘要修改）通过覆盖层保留。</p>
+</div>
+
+<h2 id="c9"><span class="num">09</span>MVP 范围与优先级</h2>
+<p class="lead">MVP 只回答一个问题：<em>把一堆群消息粘进来，用户是否真的愿意把整理结果拿去用？</em> 只验证这一件事，其余全部砍掉。</p>
+
+<div class="cols">
+  <div class="panel" style="border-color:var(--teal-line)">
+    <h4 style="color:var(--teal)">MVP 要做（V0.1，桌面端单机）</h4>
+    <ul>
+      <li>粘贴导入 + txt/csv 文件导入，解析预览可纠错</li>
+      <li>归一化 + 噪音过滤 + 精确去重 + 合并转发拆条</li>
+      <li>本地 SQLite 存储 + 全文中检索（中文分词）</li>
+      <li>按群 / 人 / 时间 / 标签四维筛选</li>
+      <li>规则抽取：链接、文件、手机号、日期、金额、接龙字段</li>
+      <li>三类视图：时间线、待办、附件墙</li>
+      <li>导出 Markdown / Excel / PDF，含脱敏开关</li>
+      <li>本地数据目录、备份还原、一键清空</li>
+    </ul>
+  </div>
+  <div class="panel" style="border-color:var(--line)">
+    <h4 style="color:var(--ink3)">MVP 明确不做</h4>
+    <ul>
+      <li>自动采集、后台监听、任何 Hook</li>
+      <li>云同步、多端、账号体系</li>
+      <li>团队协作与共享空间</li>
+      <li>LLM 摘要（先验证"整理"的价值，再验证"总结"）</li>
+      <li>语义搜索与群内问答</li>
+      <li>移动端、小程序</li>
+      <li>主题自动聚类（先用标签人工验证需求）</li>
+    </ul>
+  </div>
+</div>
+
+<div class="note">
+  <span class="note-title">若选择"自动接入"，MVP 要换成另一个版本（MVP-B）</span>
+  <p style="margin:0 0 8px">MVP-A（上面这套）验证的是"整理有没有价值"；<b>MVP-B 验证的是"企业愿不愿意为自动存档 + 抽取付费"</b>。两者的工程量、验证目标和商业模式完全不同，不要混着做。</p>
+  <p style="margin:0 0 8px"><b>MVP-B 只做四件事：</b>① 企微会话存档接入（单企业、单存档席位，覆盖 3–5 个客户群，增量同步）；② 落库 + 去重 + 检索（直接复用 MVP-A 的 M2 / M3 / M5）；③ 按群 / 人 / 时间筛选 + 关键词搜索；④ 一键导出，含"去重后人名单 / 待办 / 文件"三类模板。</p>
+  <p style="margin:0"><b>MVP-B 还必须自带四个合规件：</b>开通确认函、员工知情同意书模板、客户群存档告知话术、查看权限分级与操作审计日志。缺任何一项都不要上线——这些不是法务文档，是产品的功能模块。</p>
+</div>
+
+<h3>优先级排序逻辑</h3>
+<p>用"价值 ÷ 成本"排序，而不是按功能重要性排。四条判据依次为：<b>是否卡住主路径</b>（不做就走不通）→ <b>是否产生可感知的价值</b>（用户能说出好处）→ <b>是否有合规风险</b>（有则后置或不做）→ <b>是否可逆</b>（不可逆的技术选型先定）。</p>
+
+<div class="note warn">
+  <span class="note-title">MVP 最大的风险不是功能少，而是"导入体验崩了"</span>
+  <p style="margin:0">群消息格式极其脏：时间前后不一、发言人带表情后缀、合并转发嵌套、图片位置丢失。如果第一天 10 次导入有 3 次解析错乱，用户不会给你第二次机会。<b>因此导入解析的投入应占到 MVP 工程量的 40% 以上</b>，而且必须做"半自动校对"——宁可让用户点两下改对，也不要悄悄错。</p>
+</div>
+
+<h2 id="c10"><span class="num">10</span>迭代路线与衡量指标</h2>
+
+<div class="road">
+  <div class="road-item">
+    <div class="ver">V0.1 · MVP</div>
+    <div class="goal">验证"导入 → 检索 → 导出"这条主干是否成立</div>
+    <div class="body">目标：<b>首次价值时间 &lt; 60 秒</b>，导入成功率 &gt; 90%，7 日留存 &gt; 25%。只做桌面端，只做本地。灰度 50～100 人，全部手动拉群做深度访谈。</div>
+  </div>
+  <div class="road-item">
+    <div class="ver">V0.2 · 留存版</div>
+    <div class="goal">从"能用"到"每天想用"</div>
+    <div class="body">加 <b>三段式摘要（规则+可选 LLM）</b>、<b>待办与截止识别</b>、<b>@我汇总</b>、<b>结构化导出模板</b>（接龙表/报名表/纪要）、收藏与稍后读。这一步是留存的分水岭，也是对"抽取"价值的真正检验。</div>
+  </div>
+  <div class="road-item">
+    <div class="ver">V0.5 · 效率版</div>
+    <div class="goal">把"整理"变成"自动发生"</div>
+    <div class="body">加 <b>主题自动聚类与智能分类桶</b>、<b>近似去重与附件归并</b>、<b>保存的检索条件与快捷指令</b>、<b>归档规则与保留策略</b>、<b>语义搜索（本地 embedding）</b>。同时上线"敏感群"分级与操作审计。</div>
+  </div>
+  <div class="road-item v">
+    <div class="ver">V1.0 · 商业化</div>
+    <div class="goal">从个人工具到可售卖产品</div>
+    <div class="body">分叉两条线：<b>C 端 Pro</b>（本地模型摘要、更大数据量、模板市场）；<b>B 端企业版</b>（企业微信会话存档接入、团队空间、角色权限、审计导出、私有化部署）。定价按坐席 + 数据量，B 端是本产品真正的利润区。</div>
+  </div>
+  <div class="road-item v">
+    <div class="ver">V2.0 · 平台化</div>
+    <div class="goal">从"整理群消息"到"群内知识资产"</div>
+    <div class="body">群内问答（带出处的 RAG）、FAQ 自动沉淀与回贴、跨群情报聚合、开放 API 与插件市场。此时护城河不再是功能，而是<b>用户的私有语料 + 已校准的分类体系</b>——迁移成本极高。</div>
+  </div>
+</div>
+
+<h3>指标体系</h3>
+<table class="tight">
+  <thead><tr><th style="width:22%">层级</th><th style="width:34%">指标</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td>北极星</td><td>周均"被复用的整理结果"数</td><td>导出的文件 + 被再次打开的摘要 + 跳转定位的搜索，三者之和。它同时反映"整理对了"和"结果被用上了"</td></tr>
+    <tr><td>激活</td><td>首次价值时间（TTFV）</td><td>从打开到第一次成功导出/定位的时长，目标 &lt; 60 秒</td></tr>
+    <tr><td>质量</td><td>导入解析准确率 / 去重误杀率</td><td>前者定生死，后者定信任。误杀率必须 &lt; 0.5%</td></tr>
+    <tr><td>留存</td><td>周活跃天数、二次导入率</td><td>愿意导入第二批数据，才是真的认可</td></tr>
+    <tr><td>价值</td><td>单次整理节省时长</td><td>用对照组自报工时，目标"40 分钟 → 5 分钟"</td></tr>
+    <tr><td>商业</td><td>付费转化 / 坐席扩展率</td><td>B 端看坐席增长，C 端看年付转化</td></tr>
+  </tbody>
+</table>
+
+<h2 id="c11"><span class="num">11</span>主要风险与开放问题</h2>
+<div class="cols">
+  <div class="panel">
+    <h4>风险</h4>
+    <ul>
+      <li><b>平台政策风险：</b>任何形态的自动采集都可能被判定违规，产品必须始终"可解释为本地文档处理工具"。</li>
+      <li><b>第三方个人信息风险：</b>用户转存他人发言的合法性由用户承担，产品需提供脱敏与"仅本人发言"模式降低风险。</li>
+      <li><b>导入体验风险：</b>解析质量决定生死，脏数据的长尾远超预期。</li>
+      <li><b>价值感知风险：</b>整理完不看，等于没做。必须设计"回访"机制（待办提醒、周报推送）。</li>
+      <li><b>大模型依赖风险：</b>摘要质量不稳、成本不可控、隐私外发。三层漏斗 + 强制出处是解法。</li>
+    </ul>
+  </div>
+  <div class="panel">
+    <h4>需要尽早回答的问题</h4>
+    <ul>
+      <li>首发做桌面端还是移动端？——建议桌面端，粘贴与文件操作更顺，也更好解释"本地工具"。</li>
+      <li>C 端免费 + B 端收费，还是纯 B 端？——建议先 C 端验证价值，再 B 端变现。</li>
+      <li>LLM 摘要默认开还是默认关？——建议默认关，用户显式授权后开启。</li>
+      <li>是否接受"用户必须手动导出聊天记录"这一摩擦？——短期必须接受，这是合规的代价。</li>
+      <li>数据模型是否预留多租户？——即使做 C 端，也要在 Schema 里留 tenant_id，否则 B 端要重构。</li>
+    </ul>
+  </div>
+</div>
+
+<div class="foot">
+  群语 · 微信群消息整理工具产品方案 v1.0 · 本文档为产品思路梳理，其中的合规判断为一般性产品建议，正式上线前需经法务就《个人信息保护法》《数据安全法》《网络安全法》及平台协议逐条复核。
+</div>
+
+</div>
+</body>
+</html>

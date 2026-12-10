@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>群语 · 新功能构思 v1</title>
+<style>
+  :root{
+    --bg:#f7f7f9; --paper:#fff; --ink:#1d1d1f; --ink2:#4b4b50; --ink3:#6c7076;
+    --line:#e5e5ea; --line2:#efeff2; --accent:#0066cc; --accent-bg:#eaf2fe;
+    --p0:#c4262e; --p0-bg:#fdecec; --p1:#8a5300; --p1-bg:#fdf2e0;
+    --p2:#4b3fc4; --p2-bg:#f0eefd; --ok:#006b52; --ok-bg:#e8f6f2;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font:14px/1.72 -apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:900px;margin:0 auto;padding:44px 24px 80px}
+
+  /* ── 页头 ── */
+  .hero{margin-bottom:34px}
+  .kicker{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);margin-bottom:10px}
+  h1{font-size:27px;line-height:1.3;font-weight:600;letter-spacing:-.01em;margin:0 0 12px}
+  .lede{font-size:15px;color:var(--ink2);margin:0 0 22px;max-width:640px}
+  .lede b{color:var(--ink);font-weight:600}
+
+  .assume{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  .assume h2{font-size:11px;letter-spacing:.08em;color:var(--ink3);margin:0 0 10px;font-weight:600}
+  .assume ul{margin:0;padding-left:18px;color:var(--ink2);font-size:13px}
+  .assume li{margin:3px 0}
+  .assume li b{color:var(--ink)}
+
+  /* ── 通用小节 ── */
+  h3.sec{font-size:12px;letter-spacing:.08em;color:var(--ink3);font-weight:600;
+    margin:40px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+
+  /* ── 优先级矩阵 ── */
+  .matrix{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px 20px 10px}
+  .matrix svg{display:block;width:100%;height:auto}
+
+  /* ── 功能卡 ── */
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:20px 22px 18px;margin-bottom:14px}
+  .card-top{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+  .num{font-size:11px;font-weight:700;color:var(--ink3);letter-spacing:.06em;
+    font-variant-numeric:tabular-nums}
+  .card h4{margin:0;font-size:17px;font-weight:600;letter-spacing:-.005em}
+  .badge{font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px;letter-spacing:.04em}
+  .b0{background:var(--p0-bg);color:var(--p0)}
+  .b1{background:var(--p1-bg);color:var(--p1)}
+  .b2{background:var(--p2-bg);color:var(--p2)}
+  .one-line{color:var(--ink2);font-size:13.5px;margin:0 0 14px}
+
+  dl{margin:0;display:grid;grid-template-columns:88px 1fr;gap:9px 14px;
+    padding-top:13px;border-top:1px solid var(--line2)}
+  dt{font-size:11.5px;color:var(--ink3);font-weight:600;padding-top:2px}
+  dd{margin:0;font-size:13px;color:var(--ink2);line-height:1.68}
+  dd b{color:var(--ink);font-weight:600}
+  dd ul{margin:2px 0 0;padding-left:16px}
+  dd li{margin:2px 0}
+  code{font:12px/1.5 ui-monospace,Consolas,monospace;background:var(--line2);
+    padding:1px 5px;border-radius:4px;color:var(--ink)}
+  .risk{color:#8a3a12}
+  .risk b{color:#8a3a12}
+
+  /* ── 路线 ── */
+  .road{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .phase{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:15px 16px}
+  .phase .tag{font-size:10px;font-weight:700;letter-spacing:.05em;color:var(--ink3)}
+  .phase .when{font-size:12px;color:var(--ink3);margin:2px 0 9px}
+  .phase ol{margin:0;padding-left:16px;font-size:13px;color:var(--ink2)}
+  .phase li{margin:4px 0}
+
+  footer{margin-top:36px;padding-top:16px;border-top:1px solid var(--line);
+    font-size:12px;color:var(--ink3)}
+  @media(max-width:680px){
+    .road{grid-template-columns:1fr}
+    dl{grid-template-columns:1fr;gap:3px}
+    dt{padding-top:9px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <div class="kicker">功能构思 · v1</div>
+    <h1>群语 · 六个值得做的功能</h1>
+    <p class="lede">
+      下面每个功能都基于同一个前提：<b>群语能直读本地微信库，这是别人拿不到的数据底座</b>。
+      凡是"把消息重新抄一遍"的功能都不值得做，要做的是把库里已有但用不上的信息变成能直接执行的东西。
+    </p>
+
+    <div class="assume">
+      <h2>我的三个假设（不对请纠正，优先级会变）</h2>
+      <ul>
+        <li><b>用户是你和班委团队</b>，不是全班同学。所以功能可以偏"管理视角"，不必迁就零学习成本。</li>
+        <li><b>坚持纯本地</b>，不把聊天内容传云端。所以涉及模型的能力优先考虑本地小模型或纯算法。</li>
+        <li><b>会分发给同校其他班委</b>，但短期不做多租户。所以数据模型要能"换个人装也能用"，但不必做账号体系。</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 class="sec">优先级总览</h3>
+  <div class="matrix">
+    <svg viewBox="0 0 760 300" role="img" aria-label="价值与成本四象限，六个功能分布">
+      <!-- 坐标轴 -->
+      <line x1="70" y1="20" x2="70" y2="250" stroke="#e5e5ea" stroke-width="1"/>
+      <line x1="70" y1="250" x2="730" y2="250" stroke="#e5e5ea" stroke-width="1"/>
+      <!-- 中位分割 -->
+      <line x1="400" y1="20" x2="400" y2="250" stroke="#efeff2" stroke-width="1" stroke-dasharray="4 4"/>
+      <line x1="70" y1="135" x2="730" y2="135" stroke="#efeff2" stroke-width="1" stroke-dasharray="4 4"/>
+      <!-- 轴标签 -->
+      <text x="70" y="272" font-size="11" fill="#6c7076">低 ← 实现成本 → 高</text>
+      <text x="400" y="272" font-size="11" fill="#6c7076" text-anchor="middle">↑ 做与不做的分界</text>
+      <text x="30" y="140" font-size="11" fill="#6c7076" transform="rotate(-90 30 140)" text-anchor="middle">价值</text>
+      <!-- 象限注释 -->
+      <text x="90" y="36" font-size="10" fill="#b8b8bd">先做</text>
+      <text x="690" y="36" font-size="10" fill="#b8b8bd" text-anchor="end">想清楚再做</text>
+
+      <!-- 点：x=成本 y=价值（y 小=价值高） -->
+      <!-- 1 成员通讯录 成本低 价值高 -->
+      <circle cx="180" cy="62" r="7" fill="#c4262e"/>
+      <text x="194" y="66" font-size="12" fill="#1d1d1f">① 群成员通讯录</text>
+      <!-- 2 附件去重 成本极低 价值中高 -->
+      <circle cx="128" cy="100" r="7" fill="#c4262e"/>
+      <text x="142" y="104" font-size="12" fill="#1d1d1f">② 附件去重与版本</text>
+      <!-- 3 接龙 成本中 价值高 -->
+      <circle cx="410" cy="78" r="7" fill="#8a5300"/>
+      <text x="424" y="82" font-size="12" fill="#1d1d1f">③ 接龙聚合</text>
+      <!-- 4 截止守卫 成本中低 价值中 -->
+      <circle cx="290" cy="150" r="7" fill="#8a5300"/>
+      <text x="304" y="154" font-size="12" fill="#1d1d1f">④ 截止守卫</text>
+      <!-- 5 知识库 成本高 价值高 -->
+      <circle cx="620" cy="58" r="7" fill="#4b3fc4"/>
+      <text x="606" y="42" font-size="12" fill="#1d1d1f" text-anchor="middle">⑤ 本地知识库问答</text>
+      <!-- 6 交接包 成本中 价值中 -->
+      <circle cx="470" cy="196" r="7" fill="#4b3fc4"/>
+      <text x="484" y="200" font-size="12" fill="#1d1d1f">⑥ 换届交接包</text>
+    </svg>
+  </div>
+
+  <h3 class="sec">功能详情</h3>
+
+  <!-- ① -->
+  <div class="card">
+    <div class="card-top">
+      <span class="num">01</span>
+      <h4>群成员通讯录</h4>
+      <span class="badge b0">P0 · 先做</span>
+    </div>
+    <p class="one-line">把"群里那个叫 🌸小张 的是谁"变成一个可点开的人。</p>
+    <dl>
+      <dt>目标用户</dt>
+      <dd>班长、团支书、辅导员。<b>其他所有功能都依赖它</b>——不知道"谁"，待办、接龙、催交都落不到人。</dd>
+
+      <dt>核心问题</dt>
+      <dd>群昵称五花八门（<code>20计科3班-张三</code> / <code>张三</code> / <code>zhangsan</code> / <code>🌸小张</code>），同一个人一学期改三次名。微信改备注就把历史覆盖了，<b>换届后新人完全对不上号</b>。</dd>
+
+      <dt>主要功能点</dt>
+      <dd><ul>
+        <li>从消息元数据里抽出 <code>wxid → 昵称</code> 的<b>全历史</b>，改名记录留档而不是覆盖</li>
+        <li>同一人多马甲合并：昵称相似度 + 发言时间不重叠 + 引用/被 @ 关系，三路交叉推断</li>
+        <li>成员档案：真名、学号、宿舍、角色（班长/团支书/组长）、入群时间</li>
+        <li>任何消息、待办、接龙的"谁"都能点进去看人</li>
+      </ul></dd>
+
+      <dt>与现有差异</dt>
+      <dd>现在只有消息流，没有"人"这个实体。<code>todo.owner</code> 是一段自由文本（"班长"），对不上具体的人。</dd>
+
+      <dt>预期价值</dt>
+      <dd>把"这是谁"从翻 3 分钟聊天记录降到 0 秒；同时给后续四个功能提供 <code>person</code> 外键。这是<b>数据模型的一次升级</b>，越晚做越贵。</dd>
+
+      <dt class="risk">风险</dt>
+      <dd class="risk"><b>误合并比不合并更糟</b>——把两个人的档案并成一个，后面所有统计全错。所以合并只给"候选建议"，必须人工确认；提供"拆开"操作。另外真名/学号属敏感信息，只存本地，导出时默认脱敏。</dd>
+    </dl>
+  </div>
+
+  <!-- ② -->
+  <div class="card">
+    <div class="card-top">
+      <span class="num">02</span>
+      <h4>附件去重与版本管理</h4>
+      <span class="badge b0">P0 · 性价比最高</span>
+    </div>
+    <p class="one-line">同一份报名表群里传了五遍，v1 / v2 / 最终版 / 最终版2 —— 交材料时到底该用哪个？</p>
+    <dl>
+      <dt>目标用户</dt>
+      <dd>所有要交材料的人。这是<b>最容易出错、后果最严重</b>的一类问题（交错版本等于白做）。</dd>
+
+      <dt>核心问题</dt>
+      <dd>库里 95 个 docx、43 个 xlsx，大量是同一文件反复上传。现在靠文件名和时间判断，同名不同版、异名同内容都分不清。</dd>
+
+      <dt>主要功能点</dt>
+      <dd><ul>
+        <li><code>attachment.md5</code> 字段已经有了，<b>同 md5 直接合并</b>，只留一份实体 + 多个来源记录</li>
+        <li>版本链：文件名归一化（去"最终""v2""副本"）+ 上传时间序 + 正文相似度（复用现有 <code>preview</code> 抽文本）判定"同一文档的第 N 版"</li>
+        <li>资料库列表里折叠成一条，展开看版本历史，<b>默认只显示最新版</b></li>
+        <li>标注"这份有 5 个版本"，点开能对比</li>
+      </ul></dd>
+
+      <dt>与现有差异</dt>
+      <dd>现在九类分类解决"是什么"，没解决"哪一份"。分类是横向的，版本是纵向的，两个维度。</dd>
+
+      <dt>预期价值</dt>
+      <dd>磁盘省 20–40%（按现有重复率估）；更值钱的是<b>消除"用错版本"</b>——这类错误一学期发生一次就够难受。</dd>
+
+      <dt class="risk">风险</dt>
+      <dd class="risk">扫描件（PDF 图片）抽不出文本，正文比对失效，只能退回文件名+时间判断，会误判。<b>缓解</b>：相似度不到阈值就不合并，宁可不并。md5 完全相同的合并是绝对安全的，先把这部分做完就已经拿到八成收益。</dd>
+    </dl>
+  </div>
+
+  <!-- ③ -->
+  <div class="card">
+    <div class="card-top">
+      <span class="num">03</span>
+      <h4>接龙 / 报名聚合器</h4>
+      <span class="badge b1">P1 · 最高频</span>
+    </div>
+    <p class="one-line">一条接龙刷两百层，中间有人改主意、有人重复报、有人代报 —— 最后还是要手工抄进 Excel。</p>
+    <dl>
+      <dt>目标用户</dt>
+      <dd>组织活动的班委。班级群最高频的协作动作，没有之一。</dd>
+
+      <dt>核心问题</dt>
+      <dd>接龙是纯文本，没有结构。要统计就得从头翻到尾，还得处理"张三改成李四""王五报了两次""赵六帮室友报"。</dd>
+
+      <dt>主要功能点</dt>
+      <dd><ul>
+        <li>识别接龙起点（<code>1. 姓名</code> 序号模式 + "接龙""报名"关键词），把后续楼层归到同一条接龙</li>
+        <li>逐层解析出「序号 / 姓名 / 附加字段（尺码、是否住宿、备注）」</li>
+        <li>去重 + 识别"撤回/改主意"（后一条否定前一条），保留变更痕迹</li>
+        <li>一键导出 Excel；和①打通后自动匹配到真人</li>
+        <li>未报名名单：从成员列表减去已报名，<b>直接给出该 @ 谁</b></li>
+      </ul></dd>
+
+      <dt>与现有差异</dt>
+      <dd>现在能抽出"待办"和"日程"，但接龙是<b>持续演化的结构化数据</b>，不是一次性事件。需要"活动"这个实体来承载。</dd>
+
+      <dt>预期价值</dt>
+      <dd>一次活动统计从 40 分钟手工抄写 → 2 分钟核对。<b>一学期十次活动就是省下大半天</b>，而且不会抄错。</dd>
+
+      <dt class="risk">风险</dt>
+      <dd class="risk">接龙格式千奇百怪（有人不加序号、有人一行写俩人、有人发图片接龙）。LLM 抽取会有错。<b>缓解</b>：结果一律进"待确认"状态，界面并排显示原消息和解析结果，人工点确认才入库——不做全自动写入。</dd>
+    </dl>
+  </div>
+
+  <!-- ④ -->
+  <div class="card">
+    <div class="card-top">
+      <span class="num">04</span>
+      <h4>截止日期守卫</h4>
+      <span class="badge b1">P1 · 现有能力延伸</span>
+    </div>
+    <p class="one-line">通知里写着"本周五前交"，然后就没有然后了 —— 到周五晚上才发现还差七个人。</p>
+    <dl>
+      <dt>目标用户</dt>
+      <dd>发通知的人。痛点是"催"这件事既费嘴又得罪人。</dd>
+
+      <dt>核心问题</dt>
+      <dd>现有日程能抽出"什么事、什么时候"，但没有"<b>谁还没交</b>"。截止日期是<em>欠账</em>，不是日历事件。</dd>
+
+      <dt>主要功能点</dt>
+      <dd><ul>
+        <li>识别隐含时间表达：「本周五前」「下周一上班前」「12月10日24点」「三天内」——<b>锚定消息发送时间</b>，不是当前时间（这是关键，否则历史通知全算错）</li>
+        <li>截止台账：一条截止 = 一件事 + 应交人名单 + 已交/未交状态</li>
+        <li>倒计时看板，按"还剩几小时"排序</li>
+        <li>一键生成催办话术：@未交的人 + 清单 + 截止时间，复制即发</li>
+      </ul></dd>
+
+      <dt>与现有差异</dt>
+      <dd>现有日程是"提醒我"，这个是"<b>提醒别人</b>"。提醒对象从自己变成一群人，需要状态追踪，日程模型撑不住。</dd>
+
+      <dt>预期价值</dt>
+      <dd>把"漏交/迟交"这类事故从每学期几次降到接近零。催办话术省下的是<b>社交成本</b>，比省时间更值钱。</dd>
+
+      <dt class="risk">风险</dt>
+      <dd class="risk">中文时间表达歧义极大——"下周一"在不同语境能指两个日期，"月底"要看是哪个通知。<b>缓解</b>：解析结果必须显示成具体日期让人核对，不确认不入库；拿不准就标"待确认"而不是猜。</dd>
+    </dl>
+  </div>
+
+  <!-- ⑤ -->
+  <div class="card">
+    <div class="card-top">
+      <span class="num">05</span>
+      <h4>群知识库问答（本地 RAG）</h4>
+      <span class="badge b2">P2 · 有想象空间</span>
+    </div>
+    <p class="one-line">"上学期评奖学金的材料到底交到哪了？"——微信只能搜关键词，搜不了意思。</p>
+    <dl>
+      <dt>目标用户</dt>
+      <dd>换届后的新班委（什么都不懂，但所有答案都在群里）、以及任何一个"这事好像说过但记不清"的人。</dd>
+
+      <dt>核心问题</dt>
+      <dd>7.6 万条消息 + 附件正文，人脑装不下。微信搜索只匹配字面，问"班费还剩多少"搜不出来，因为原文写的是"余 342.5 元"。</dd>
+
+      <dt>主要功能点</dt>
+      <dd><ul>
+        <li>全量索引：消息正文 + 附件抽取文本（<code>preview</code> 已有能力）+ 语音转写（如果做⑦）</li>
+        <li><b>先上 BM25</b>（纯 Python，零依赖，零体积），效果不满意再叠向量</li>
+        <li>自然语言提问，答案<b>必须带原文出处</b>，点一下跳到那条消息——不可溯源的知识库没人敢信</li>
+        <li>完全本地推理，不外发任何内容</li>
+      </ul></dd>
+
+      <dt>与现有差异</dt>
+      <dd>现有"助手"是对单条/单批消息的加工；这个是<b>跨全库检索 + 综合回答</b>，是查询而不是处理。</dd>
+
+      <dt>预期价值</dt>
+      <dd>把"翻聊天记录考古"从半小时降到十秒。对新任班委是<b>唯一的入门途径</b>——没有它，交接只能靠前任口述。</dd>
+
+      <dt class="risk">风险</dt>
+      <dd class="risk"><b>体积和速度</b>是主要矛盾：本地中文嵌入模型动辄 100–400MB，塞进 37MB 的 exe 会翻倍；CPU 推理还慢。<b>缓解</b>：分两步走，BM25 先上线（几乎零成本，能解决 70% 的"找东西"），向量检索做成可选组件按需下载，不进主安装包。</dd>
+    </dl>
+  </div>
+
+  <!-- ⑥ -->
+  <div class="card">
+    <div class="card-top">
+      <span class="num">06</span>
+      <h4>班委换届交接包</h4>
+      <span class="badge b2">P2 · 差异化最强</span>
+    </div>
+    <p class="one-line">一任班委干完，经验全在个人脑子里和微信聊天记录里 —— 换届等于从零开始。</p>
+    <dl>
+      <dt>目标用户</dt>
+      <dd>即将卸任的班委（想省事）、接任的新人（最需要）、辅导员（想减少反复问）。</dd>
+
+      <dt>核心问题</dt>
+      <dd>组织记忆没有载体。常用表格在哪、通知怎么措辞、活动流程几步、对接哪个老师 —— 全靠口传，传两届就断了。</dd>
+
+      <dt>主要功能点</dt>
+      <dd><ul>
+        <li>按岗位（班长/团支书/学委/生活委员）生成交接文档</li>
+        <li>自动填充：本学期发过的通知模板、常用的 N 份表格、遗留未完成待办、常联系的对接人</li>
+        <li>人工补充：流程说明、注意事项、坑</li>
+        <li>导出 Word/PDF，可打印可传阅</li>
+      </ul></dd>
+
+      <dt>与现有差异</dt>
+      <dd>现有"产出物"是单次任务的产物；交接包是<b>跨时间的资产盘点</b>，需要"岗位"和"学期"两个维度来组织。</dd>
+
+      <dt>预期价值</dt>
+      <dd>这是<b>唯一能形成口碑传播</b>的功能——新人拿到一份交接包，会记住这个工具。而且它把"数据"变成了"经验"，是产品从工具走向基础设施的一步。</dd>
+
+      <dt class="risk">风险</dt>
+      <dd class="risk">自动化程度天然有限，模板骨架能自动填，但"坑和经验"只能人写。<b>缓解</b>：定位成"生成草稿 + 人工编辑"，不要承诺一键完成；提供填空引导（每个岗位预置问题清单），降低写作门槛。</dd>
+    </dl>
+  </div>
+
+  <h3 class="sec">落地路线</h3>
+  <div class="road">
+    <div class="phase">
+      <div class="tag">第一批</div>
+      <div class="when">纯本地计算，零新依赖</div>
+      <ol>
+        <li>附件去重（md5 先做）</li>
+        <li>群成员通讯录</li>
+      </ol>
+    </div>
+    <div class="phase">
+      <div class="tag">第二批</div>
+      <div class="when">复用现有 enrich 管线</div>
+      <ol>
+        <li>接龙聚合器</li>
+        <li>截止日期守卫</li>
+      </ol>
+    </div>
+    <div class="phase">
+      <div class="tag">第三批</div>
+      <div class="when">需要新的基础设施</div>
+      <ol>
+        <li>BM25 检索 + 问答</li>
+        <li>换届交接包</li>
+      </ol>
+    </div>
+  </div>
+
+  <footer>
+    判断依据：本仓库代码与 dist/data 的真实数据分布（58 群 / 76,598 条消息 / 九类共 502 个附件）。
+    功能排序按「痛点强度 × 实现成本 × 是否用上直读微信库这个独有能力」加权，不以技术新颖度为标准。
+  </footer>
+
+</div>
+</body>
+</html>

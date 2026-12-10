@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>群语 · UI 改版设计稿</title>
+<style>
+:root{
+  --bg:#0f1113; --surface:#16191c; --surface-2:#1c2024; --surface-3:#22272c;
+  --line:#282d33; --line-soft:#1f2429;
+  --ink:#e9ebee; --ink-2:#a2a9b1; --ink-3:#757c85;
+  --accent:#5b8dff; --accent-2:#2f6feb; --accent-soft:rgba(91,141,255,.13);
+  --red:#ef7569; --red-soft:rgba(239,117,105,.13);
+  --amber:#e0a44b; --amber-soft:rgba(224,164,75,.13);
+  --teal:#3ec1af; --teal-soft:rgba(62,193,175,.13);
+  --violet:#9d8cff; --violet-soft:rgba(157,140,255,.13);
+  --shadow-1:0 1px 2px rgba(0,0,0,.3);
+  --shadow-2:0 16px 40px rgba(0,0,0,.5);
+  --r-s:7px; --r-m:10px; --r-l:14px;
+  --mono:'SFMono-Regular',Consolas,Menlo,monospace;
+}
+html[data-theme="light"]{
+  --bg:#f5f5f4; --surface:#ffffff; --surface-2:#fafaf9; --surface-3:#f2f1ef;
+  --line:#e4e3df; --line-soft:#eeece8;
+  --ink:#16171a; --ink-2:#575c63; --ink-3:#8a8f96;
+  --accent:#2f6feb; --accent-2:#1f5bd8; --accent-soft:rgba(47,111,235,.09);
+  --red:#c93a2c; --red-soft:rgba(201,58,44,.09);
+  --amber:#9c6208; --amber-soft:rgba(156,98,8,.10);
+  --teal:#0b7a6e; --teal-soft:rgba(11,122,110,.09);
+  --violet:#5847cf; --violet-soft:rgba(88,71,207,.09);
+  --shadow-1:0 1px 2px rgba(16,18,20,.06);
+  --shadow-2:0 16px 40px rgba(16,18,20,.14);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+  font-size:13.5px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  display:flex;align-items:center;justify-content:center;padding:24px;
+}
+button,input,select{font-family:inherit;font-size:13px;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--surface-2);white-space:nowrap;
+  border-radius:var(--r-s);padding:6px 11px;transition:background .13s,border-color .13s,color .13s}
+button:hover{background:var(--surface-3);border-color:var(--line)}
+button.ghost{border-color:transparent;background:transparent;color:var(--ink-2)}
+button.ghost:hover{background:var(--surface-2);color:var(--ink)}
+button.primary{background:var(--accent-2);border-color:var(--accent-2);color:#fff;font-weight:500}
+button.primary:hover{filter:brightness(1.1)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ── 窗口外壳 ───────────────────────────── */
+.win{
+  width:min(1180px,100%);height:min(820px,calc(100vh - 48px));
+  background:var(--surface);border:1px solid var(--line);border-radius:16px;
+  box-shadow:var(--shadow-2);display:flex;flex-direction:column;overflow:hidden;
+}
+
+/* ── 顶栏 ───────────────────────────────── */
+header{height:58px;flex-shrink:0;display:flex;align-items:stretch;
+  padding:0 18px 0 20px;border-bottom:1px solid var(--line);background:var(--surface);gap:22px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;letter-spacing:.01em;flex-shrink:0}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 3px var(--teal-soft)}
+.tabs{display:flex;gap:1px;flex:1;min-width:0;overflow:hidden}
+.tab{position:relative;border:none;background:transparent;color:var(--ink-2);
+  padding:0 13px;font-size:13.5px;display:flex;align-items:center;gap:6px;border-radius:0;
+  white-space:nowrap;transition:color .13s}
+.tab:hover{background:transparent;color:var(--ink)}
+.tab.on{color:var(--ink);font-weight:600}
+.tab.on::after{content:'';position:absolute;left:13px;right:13px;bottom:-1px;height:2px;
+  background:var(--accent);border-radius:2px 2px 0 0}
+.tab b{font-size:10.5px;font-weight:600;min-width:18px;height:17px;padding:0 5px;
+  display:inline-flex;align-items:center;justify-content:center;
+  border-radius:9px;background:var(--red-soft);color:var(--red);font-variant-numeric:tabular-nums}
+.tab b.zero{display:none}
+.hright{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.conn{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink-3);
+  padding:4px 10px;border-radius:999px;border:1px solid var(--line-soft)}
+.conn i{width:5px;height:5px;border-radius:50%;background:var(--teal);display:block}
+.theme{width:30px;height:30px;padding:0;display:grid;place-items:center;border-radius:8px;
+  background:transparent;border-color:transparent;color:var(--ink-3);font-size:14px}
+.theme:hover{background:var(--surface-2);color:var(--ink)}
+
+/* ── 工具条 ─────────────────────────────── */
+.bar{min-height:54px;height:auto;flex-shrink:0;display:flex;align-items:center;gap:9px;flex-wrap:wrap;
+  padding:8px 20px;border-bottom:1px solid var(--line-soft);background:var(--surface)}
+.seg{display:flex;gap:2px;padding:2px;border-radius:8px;background:var(--surface-3);flex-shrink:0}
+.seg button{border:none;background:transparent;color:var(--ink-2);padding:4px 11px;
+  border-radius:6px;font-size:12.5px}
+.seg button:hover{background:transparent;color:var(--ink)}
+.seg button.on{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:var(--shadow-1)}
+.search{flex:1;min-width:120px;max-width:420px;position:relative}
+.search input{width:100%;height:33px;padding:0 11px 0 31px;border:1px solid var(--line);
+  border-radius:8px;background:var(--bg);outline:none;font-size:13px;color:var(--ink)}
+.search input::placeholder{color:var(--ink-3)}
+.search input:focus{border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 3px var(--accent-soft)}
+.search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:13px;height:13px;
+  stroke:var(--ink-3);fill:none;stroke-width:1.8;pointer-events:none}
+select{height:33px;padding:0 26px 0 10px;border:1px solid var(--line);border-radius:8px;
+  background:var(--bg);outline:none;font-size:12.5px;color:var(--ink-2);appearance:none;
+  background-image:linear-gradient(45deg,transparent 50%,var(--ink-3) 50%),linear-gradient(135deg,var(--ink-3) 50%,transparent 50%);
+  background-position:calc(100% - 13px) 14px,calc(100% - 9px) 14px;background-size:4px 4px,4px 4px;
+  background-repeat:no-repeat;max-width:170px}
+select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.spacer{margin-left:auto}
+.tool{display:flex;align-items:center;gap:5px;height:31px;padding:0 10px;font-size:12.5px;
+  color:var(--ink-2);border-color:transparent;background:transparent}
+.tool:hover{background:var(--surface-2);color:var(--ink);border-color:var(--line-soft)}
+.tool svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.7}
+
+/* ── 周次条 ─────────────────────────────── */
+.wkbar{height:52px;flex-shrink:0;display:flex;align-items:center;gap:5px;
+  padding:0 20px;border-bottom:1px solid var(--line-soft);background:var(--surface);overflow:hidden}
+.wk{flex-shrink:0;padding:4px 10px;border-radius:8px;border:1px solid transparent;
+  background:transparent;color:var(--ink-2);text-align:center;line-height:1.25}
+.wk:hover{background:var(--surface-2);color:var(--ink)}
+.wk .n{display:block;font-size:12px;font-weight:500;font-variant-numeric:tabular-nums}
+.wk .r{display:block;font-size:10px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.wk.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.wk.on .n{font-weight:600}
+.wk.on .r{color:var(--accent);opacity:.8}
+
+/* ── 课表 ───────────────────────────────── */
+.ttwrap{flex:1;overflow:auto;min-height:0;position:relative;background:var(--bg)}
+.tt{position:relative;min-width:600px;padding-bottom:16px}
+.tt-h{display:grid;grid-template-columns:58px repeat(7,minmax(0,1fr));height:44px;
+  position:sticky;top:0;z-index:6;background:var(--surface);border-bottom:1px solid var(--line)}
+.tt-h .cor{border-right:1px solid var(--line-soft)}
+.tt-h .d{padding:5px 2px;text-align:center;border-left:1px solid var(--line-soft);line-height:1.25}
+.tt-h .d .w{display:block;font-size:10.5px;color:var(--ink-3)}
+.tt-h .d .n{display:block;font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:1px}
+.tt-h .d.today .w{color:var(--accent)}
+.tt-h .d.today .n{color:var(--accent)}
+.tt-h .d.today .n::after{content:'';display:inline-block;width:4px;height:4px;border-radius:50%;
+  background:var(--accent);margin-left:4px;vertical-align:2px}
+.tgrid{position:relative;height:560px;
+  background-image:repeating-linear-gradient(to bottom,var(--line-soft) 0 1px,transparent 1px 56px)}
+.tgrid .col{position:absolute;top:0;bottom:0;width:1px;background:var(--line-soft)}
+.tgrid .col.today{background:rgba(91,141,255,.055);width:calc((100% - 58px) / 7)}
+html[data-theme="light"] .tgrid .col.today{background:rgba(47,111,235,.04)}
+.tgrid .now{position:absolute;left:58px;right:0;height:1px;background:var(--red);z-index:3;opacity:.55}
+.tgrid .now::before{content:'';position:absolute;left:-3px;top:-2.5px;width:6px;height:6px;
+  border-radius:50%;background:var(--red)}
+.ttl{position:absolute;left:0;width:58px;text-align:right;padding-right:10px;
+  font:10.5px/1 var(--mono);color:var(--ink-3);transform:translateY(1px)}
+.tsec{position:absolute;left:0;width:58px;text-align:right;padding-right:10px;
+  transform:translateY(-2px);line-height:1.25}
+.tsec i{display:block;font-style:normal;font-size:10px;color:var(--ink-3);opacity:.75}
+.tsec b{display:block;font-size:10.5px;font-weight:400;color:var(--ink-2);font-family:var(--mono)}
+.ev{position:absolute;border-radius:6px;padding:5px 7px 5px 8px;overflow:hidden;
+  background:var(--evbg);border-left:3px solid var(--evc);cursor:pointer;
+  transition:filter .13s,transform .13s;z-index:2}
+.ev:hover{filter:brightness(1.14);transform:translateY(-1px)}
+.ev .t{font-size:11.5px;font-weight:600;line-height:1.35;color:var(--ink);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ev .s{font-size:10px;color:var(--ink-2);margin-top:2px;font-variant-numeric:tabular-nums;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev.class{--evc:var(--accent);--evbg:var(--accent-soft)}
+.ev.exam{--evc:var(--amber);--evbg:var(--amber-soft)}
+.ev.meeting{--evc:var(--teal);--evbg:var(--teal-soft)}
+.ev.activity{--evc:var(--violet);--evbg:var(--violet-soft)}
+.ev.deadline{--evc:var(--red);--evbg:var(--red-soft)}
+.ev.thin .s{display:none}
+
+/* ── 列表通用 ───────────────────────────── */
+.scroll{flex:1;overflow-y:auto;min-height:0;padding:4px 20px 32px}
+.inner{max-width:1180px;margin:0 auto}
+.row{display:grid;align-items:start;gap:12px;padding:13px 10px;border-radius:9px;
+  border-bottom:1px solid var(--line-soft);transition:background .12s}
+.row:hover{background:var(--surface-2)}
+.row:last-child{border-bottom:none}
+
+/* 待办 */
+.todo{grid-template-columns:auto minmax(0,1fr) auto}
+.cb{width:17px;height:17px;margin-top:2px;border:1.5px solid var(--line);border-radius:5px;
+  background:transparent;flex-shrink:0;position:relative;transition:border-color .13s,background .13s}
+.cb:hover{border-color:var(--accent)}
+.todo .t{font-size:13.5px;line-height:1.6;word-break:break-word;color:var(--ink)}
+.todo.done .t{color:var(--ink-3);text-decoration:line-through;text-decoration-color:var(--ink-3)}
+.todo.done .cb{background:var(--accent-2);border-color:var(--accent-2)}
+.todo.done .cb::after{content:'';position:absolute;left:5px;top:1.5px;width:4px;height:8px;
+  border:solid #fff;border-width:0 1.8px 1.8px 0;transform:rotate(43deg)}
+.m{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:5px;font-size:11.5px;color:var(--ink-3)}
+.m .chat{color:var(--ink-2);background:var(--surface-3);padding:1px 7px;border-radius:5px;font-size:11px}
+.m a{color:var(--accent);text-decoration:none;font-size:11.5px}
+.m a:hover{text-decoration:underline}
+.side{display:flex;align-items:center;gap:7px;padding-top:2px}
+.pill{font-size:11px;padding:2px 8px;border-radius:6px;white-space:nowrap;
+  font-variant-numeric:tabular-nums;border:1px solid transparent}
+.pill.due{color:var(--amber);background:var(--amber-soft)}
+.pill.over{color:var(--red);background:var(--red-soft)}
+.pill.red{color:var(--red);background:transparent;padding:2px 0 2px 0}
+.pill.red::before{content:'';display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--red);margin-right:5px;vertical-align:1.5px}
+.pill.plain{color:var(--ink-3);background:var(--surface-3)}
+
+/* 消息 */
+.msg{grid-template-columns:minmax(0,1fr)}
+.msg .mh{display:flex;gap:8px;align-items:center;font-size:11.5px;color:var(--ink-3);min-width:0}
+.msg .mh b{font-size:12.5px;font-weight:600;color:var(--ink)}
+.msg .mh .chat{color:var(--ink-2);background:var(--surface-3);padding:1px 7px;border-radius:5px;
+  font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
+.msg .mh .kind{font-size:10.5px;padding:1px 6px;border-radius:4px;border:1px solid var(--line);color:var(--ink-3)}
+.msg .mh time{margin-left:auto;font-variant-numeric:tabular-nums;flex-shrink:0;font-size:11px}
+.msg .mb{margin-top:6px;font-size:13.5px;line-height:1.65;white-space:pre-wrap;word-break:break-word}
+.msg .mb mark{background:rgba(224,164,75,.28);color:inherit;border-radius:3px;padding:0 2px}
+
+/* 空态 */
+.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:12px;color:var(--ink-3);text-align:center;padding:40px}
+.empty .ic{width:46px;height:46px;border-radius:13px;background:var(--surface-2);
+  border:1px solid var(--line-soft);display:grid;place-items:center;margin-bottom:2px}
+.empty .ic svg{width:20px;height:20px;stroke:var(--ink-3);fill:none;stroke-width:1.6}
+.empty .t1{font-size:13.5px;color:var(--ink-2);font-weight:500}
+.empty .t2{font-size:12px;line-height:1.7;max-width:320px}
+
+/* 助手卡片 */
+.card{border:1px solid var(--line);border-radius:var(--r-m);background:var(--surface);
+  padding:17px 19px;margin-bottom:13px}
+.card h3{margin:0 0 5px;font-size:13.5px;font-weight:600}
+.card .hint{font-size:12px;color:var(--ink-3);line-height:1.65;margin-bottom:15px}
+.grid3{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:11px}
+.f{display:grid;gap:6px}
+.f label{font-size:11.5px;color:var(--ink-3)}
+.f input{height:34px;padding:0 11px;border:1px solid var(--line);border-radius:8px;
+  background:var(--bg);outline:none;font-size:12.5px;color:var(--ink)}
+.f input:focus{border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 3px var(--accent-soft)}
+.card .foot{display:flex;gap:8px;align-items:center;margin-top:14px}
+.card .foot .spacer{flex:1}
+
+/* 底栏 */
+footer{height:34px;flex-shrink:0;display:flex;align-items:center;gap:14px;padding:0 20px;
+  border-top:1px solid var(--line);background:var(--surface);font-size:11.5px;color:var(--ink-3)}
+footer .spacer{flex:1}
+footer a{color:var(--ink-3);text-decoration:none;cursor:pointer}
+footer a:hover{color:var(--ink)}
+
+.scr{display:none;flex:1;min-height:0;flex-direction:column}
+.scr.on{display:flex}
+.caption{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);font-size:11px;
+  color:var(--ink-3);background:var(--surface);border:1px solid var(--line);
+  padding:4px 12px;border-radius:999px;opacity:.85}
+@media (max-height:900px){.caption{display:none}}
+@media (max-width:880px){
+  .conn{display:none}
+  .tool span{display:none}
+  .tool{padding:0 8px}
+  select{max-width:128px}
+  .search{max-width:260px}
+}
+@media (max-width:760px){
+  body{padding:10px}
+  .win{border-radius:12px}
+  header{gap:10px;padding:0 12px}
+  .bar,.wkbar{padding-left:12px;padding-right:12px}
+  .scroll{padding-left:12px;padding-right:12px}
+  .tab{padding:0 9px;font-size:13px}
+  .grid3{grid-template-columns:1fr}
+}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px;border:2px solid var(--bg)}
+::-webkit-scrollbar-track{background:transparent}
+</style>
+</head>
+<body>
+
+<div class="win">
+  <header>
+    <div class="brand"><span class="dot"></span>群语</div>
+    <nav class="tabs" id="tabs">
+      <button class="tab on" data-view="schedule">日程</button>
+      <button class="tab" data-view="todos">待办 <b>167</b></button>
+      <button class="tab" data-view="agent">助手</button>
+      <button class="tab" data-view="outputs">产出物</button>
+      <button class="tab" data-view="files">资料库</button>
+      <button class="tab" data-view="messages">消息</button>
+    </nav>
+    <div class="hright">
+      <span class="conn"><i></i>已连接</span>
+      <button class="theme" id="themeBtn" title="切换深浅色">◐</button>
+      <button class="primary">同步</button>
+    </div>
+  </header>
+
+  <!-- ① 日程 -->
+  <section class="scr on" id="s-schedule">
+    <div class="bar">
+      <div class="seg">
+        <button class="on">课表</button>
+        <button>列表</button>
+      </div>
+      <div class="search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <input placeholder="搜课程、地点、群名…">
+      </div>
+      <select><option>全部类型</option></select>
+      <select><option>未来 30 天</option></select>
+      <div class="spacer"></div>
+      <button class="tool"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg><span>导入课表</span></button>
+      <button class="tool"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/></svg><span>来源</span></button>
+      <button class="tool"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 10-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/></svg><span>提醒</span></button>
+      <button class="primary">+ 新建</button>
+    </div>
+    <div class="wkbar">
+      <button class="wk"><span class="n">11/9–11/15</span></button>
+      <button class="wk"><span class="n">11/16–11/22</span></button>
+      <button class="wk"><span class="n">11/23–11/29</span></button>
+      <button class="wk"><span class="n">11/30–12/6</span></button>
+      <button class="wk on"><span class="n">12/7–12/13</span><span class="r">本周</span></button>
+      <button class="wk"><span class="n">12/14–12/20</span></button>
+      <button class="wk"><span class="n">12/21–12/27</span></button>
+      <button class="wk"><span class="n">12/28–1/3</span></button>
+    </div>
+    <div class="ttwrap">
+      <div class="tt">
+        <div class="tt-h">
+          <div class="cor"></div>
+          <div class="d"><span class="w">周一</span><span class="n">12/07</span></div>
+          <div class="d today"><span class="w">周二</span><span class="n">12/08</span></div>
+          <div class="d"><span class="w">周三</span><span class="n">12/09</span></div>
+          <div class="d"><span class="w">周四</span><span class="n">12/10</span></div>
+          <div class="d"><span class="w">周五</span><span class="n">12/11</span></div>
+          <div class="d"><span class="w">周六</span><span class="n">12/12</span></div>
+          <div class="d"><span class="w">周日</span><span class="n">12/13</span></div>
+        </div>
+        <div class="tgrid" id="tgrid">
+          <div class="col today" style="left:calc(58px + (100% - 58px)/7)"></div>
+          <div class="now" style="top:296px"></div>
+          <!-- 事件 -->
+          <div class="ev class" style="left:calc(58px + (100% - 58px)/7 + 4px);width:calc((100% - 58px)/7 - 8px);top:28px;height:78px">
+            <div class="t">【讲座通知】各班班长…</div><div class="s">08:30–09:55 · 大讲堂102</div>
+          </div>
+          <div class="ev activity" style="left:calc(58px + (100% - 58px)/7*2 + 4px);width:calc((100% - 58px)/7 - 8px);top:168px;height:84px">
+            <div class="t">军训动员大会</div><div class="s">11:00–12:30</div>
+          </div>
+          <div class="ev exam" style="left:calc(58px + (100% - 58px)/7*5 + 4px);width:calc((100% - 58px)/7 - 8px);top:56px;height:112px">
+            <div class="t">停水检修</div><div class="s">09:00–11:00 · 南苑五栋</div>
+          </div>
+          <div class="ev deadline" style="left:calc(58px + 4px);width:calc((100% - 58px)/7 - 8px);top:168px;height:84px">
+            <div class="t">问卷星结束</div><div class="s">11:00–12:30 截止</div>
+          </div>
+          <div class="ev deadline" style="left:calc(58px + (100% - 58px)/7 + 4px);width:calc((100% - 58px)/7 - 8px);top:280px;height:40px">
+            <div class="t">各学院均有一…</div>
+          </div>
+          <div class="ev activity" style="left:calc(58px + (100% - 58px)/7*2 + 4px);width:calc((100% - 58px)/7 - 8px);top:308px;height:40px">
+            <div class="t">把…</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ② 待办 -->
+  <section class="scr" id="s-todos">
+    <div class="bar">
+      <div class="seg">
+        <button class="on">未完成 26</button>
+        <button>已完成 1</button>
+        <button>全部</button>
+      </div>
+      <div class="search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <input placeholder="搜待办内容、负责人…">
+      </div>
+      <select><option>全部群</option></select>
+      <select><option>近一周</option></select>
+      <div class="spacer"></div>
+      <button class="tool"><svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg><span>整理</span></button>
+      <button class="tool"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M18.5 15.5l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg><span>AI 处理</span></button>
+    </div>
+    <div class="scroll">
+      <div class="inner" id="todoList"></div>
+    </div>
+  </section>
+
+  <!-- ③ 消息 -->
+  <section class="scr" id="s-messages">
+    <div class="bar">
+      <div class="search" style="max-width:none;flex:1">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <input placeholder="搜索消息…  支持中文、链接、文件名，回车即搜">
+      </div>
+      <button class="primary">搜索</button>
+    </div>
+    <div class="bar" style="height:50px;border-bottom:1px solid var(--line-soft)">
+      <select><option>全部会话</option></select>
+      <select><option>全部发言人</option></select>
+      <select><option>全部类型</option></select>
+      <select><option>全部分类</option></select>
+      <select><option>全部时间</option></select>
+      <label style="display:flex;gap:6px;align-items:center;font-size:12px;color:var(--ink-3);cursor:pointer">
+        <input type="checkbox" style="accent-color:var(--accent)"> 含系统消息
+      </label>
+      <div class="spacer"></div>
+      <span style="font-size:11.5px;color:var(--ink-3)">命中 <b style="color:var(--ink-2);font-weight:600">65,084</b> 条</span>
+    </div>
+    <div class="scroll">
+      <div class="inner" id="msgList"></div>
+    </div>
+  </section>
+
+  <!-- ④ 助手 -->
+  <section class="scr" id="s-agent">
+    <div class="scroll" style="padding-top:20px">
+      <div class="inner" style="max-width:860px">
+        <div class="card">
+          <h3>模型</h3>
+          <div class="hint">填一个 API Key 就能用。国内推荐 DeepSeek，也可以用通义、Kimi、智谱，或本机跑的 Ollama。</div>
+          <div class="grid3">
+            <div class="f"><label>接口地址</label><input value="https://api.deepseek.com/v1"></div>
+            <div class="f"><label>模型名</label><input value="deepseek-chat"></div>
+            <div class="f"><label>API Key</label><input type="password" value="sk-xxxxxxxxxxxx"></div>
+          </div>
+          <div class="foot">
+            <span style="font-size:11.5px;color:var(--ink-3)">密钥留空表示不改</span>
+            <span class="spacer"></span>
+            <button>测试连接</button><button class="primary">保存</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>自动化</h3>
+          <div class="hint">到点自动把待办交给模型，结果留在下面的记录里。它只生成文字，不会自己改待办、加日程——要改还是你自己点。</div>
+          <div style="border:1px dashed var(--line);border-radius:9px;padding:20px;text-align:center;
+            font-size:12.5px;color:var(--ink-3)">还没有规则　<button class="ghost" style="color:var(--accent);font-size:12.5px">+ 加一条</button></div>
+        </div>
+        <div class="card">
+          <h3>最近对话</h3>
+          <div class="hint" style="margin-bottom:0">还没有对话记录。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ⑤ 产出物 -->
+  <section class="scr" id="s-outputs">
+    <div class="bar">
+      <span style="font-size:13px;font-weight:600">产出物</span>
+      <span style="font-size:11.5px;color:var(--ink-3)">0 个</span>
+      <div class="spacer"></div>
+      <button class="tool"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 10-2.3 5.7"/><path d="M20 5v6h-6"/></svg><span>刷新</span></button>
+      <button class="tool"><svg viewBox="0 0 24 24"><path d="M3 8V6a2 2 0 012-2h4l2 2h8a2 2 0 012 2v2"/><path d="M3 8h18v10a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg><span>打开目录</span></button>
+    </div>
+    <div class="empty">
+      <div class="ic"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/></svg></div>
+      <div class="t1">还没有产出物</div>
+      <div class="t2">在对话里让它写个文档、生成个 Word，生成的文件会出现在这里。</div>
+      <button style="margin-top:4px">去问一句</button>
+    </div>
+  </section>
+
+  <footer>
+    <span>尚未同步</span>
+    <span style="color:var(--line)">·</span>
+    <span>65,084 条消息</span>
+    <span class="spacer"></span>
+    <a>导出 CSV</a>
+    <a>导出 Markdown</a>
+    <a>退出</a>
+  </footer>
+</div>
+
+<div class="caption">设计稿 · 点上方标签切换页面，右上角 ◐ 切深浅色</div>
+
+<script>
+/* 主题 */
+const root = document.documentElement;
+const saved = localStorage.getItem('qy-preview-theme');
+root.dataset.theme = saved || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+document.getElementById('themeBtn').onclick = () => {
+  root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  localStorage.setItem('qy-preview-theme', root.dataset.theme);
+};
+
+/* 标签切换 */
+const tabs = document.querySelectorAll('.tab');
+const scrOf = {schedule:'s-schedule', todos:'s-todos', agent:'s-agent',
+  outputs:'s-outputs', files:'s-files', messages:'s-messages'};
+tabs.forEach(t => t.onclick = () => {
+  tabs.forEach(x => x.classList.toggle('on', x === t));
+  document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === scrOf[t.dataset.view]));
+});
+
+/* 时间刻度：按节次标记，整点线只作背景参考 */
+const tg = document.getElementById('tgrid');
+let html = '';
+[[1,8,0],[2,8,55],[3,10,0],[4,10,55],[5,14,0],[6,14,55],[7,16,0],[8,16,55]].forEach(([n,h,m])=>{
+  const top = (h-8)*56 + m/60*56;
+  if (top <= 548) html += `<div class="tsec" style="top:${top}px"><i>第${n}节</i><b>${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}</b></div>`;
+});
+tg.insertAdjacentHTML('afterbegin', html);
+
+/* 待办数据 */
+const todos = [
+  ['@所有人 记得今天早上要上课','26广电2班信息群','所有人','12月2日 08:58','紧急','12月2日 23:59','over'],
+  ['[引用] 各位宿舍长记得今天下午要开会哦','26广电2班信息群','','12月2日 15:37','紧急','12月2日 23:59','over'],
+  ['@所有人 明天记得带上大心课作业','26广电2班信息群','所有人','12月6日 22:01','紧急','12月7日 23:59','over'],
+  ['@所有人 记得今天下午上中国电影史','26广电2班信息群','所有人','12月7日 13:32','紧急','12月7日 23:59','over'],
+  ['因大讲堂102投影仪送修，今日第十四场第一场讲座调整至大讲堂105，请知悉[抱拳]','26广电2班信息群','所有人','12月7日 13:34','','12月7日 23:59','due'],
+  ['@所有人 请今天下午提交心理剧，我晚上上课前要发给导员了[呲牙][抱拳]','26广电2班信息群','所有人','12月7日 15:42','','12月7日 23:59','due'],
+  ['各学院均有一个推选名额，请于12月8日12:00前填写完成附件3、4提交至青协邮箱：wctxqx@163.com','26广电2班信息群','','12月7日 16:41','','今天 12:00','due'],
+  ['@所有人 明天上午9点前把材料交到辅导员办公室','26广电2班信息群','所有人','12月8日 09:12','紧急','明天 09:00','due'],
+];
+document.getElementById('todoList').innerHTML = todos.map(([t,chat,who,when,lv,due,cls]) => `
+  <div class="row todo">
+    <span class="cb"></span>
+    <div>
+      <div class="t">${t}</div>
+      <div class="m"><span class="chat">${chat}</span>${who?`<span>${who}</span>`:''}<span>${when}</span><a>看原消息</a></div>
+    </div>
+    <div class="side">
+      ${lv?`<span class="pill red">${lv}</span>`:''}
+      <span class="pill ${cls}">${due}</span>
+    </div>
+  </div>`).join('');
+
+/* 消息数据 */
+const msgs = [
+  ['赵雪鹃','26广电2班','26广电2班信息群','链接','16:00:13','[引用] @所有人'],
+  ['赵雪鹃','26广电2班','26广电2班信息群','通知公告','16:00:05','【讲座通知】\n各班班长…'],
+  ['少来烦我','','山海新人主播一群','语音 1"','15:57:26','[语音 1"]'],
+  ['少来烦我','','山海新人主播一群','语音 3"','15:57:22','[语音 3"]'],
+  ['羊驼','','山海新人主播一群','','15:57:20','我也就仅仅只理赔了三次而已'],
+  ['羊驼','','山海新人主播一群','','15:57:10','刚才说的那个<mark>报名表</mark>在哪下载？'],
+];
+document.getElementById('msgList').innerHTML = msgs.map(([who,alias,chat,kind,time,body]) => `
+  <div class="row msg">
+    <div class="mh"><b>${who}</b>${alias?`<span style="color:var(--ink-3)">${alias}</span>`:''}
+      <span class="chat">${chat}</span>${kind?`<span class="kind">${kind}</span>`:''}
+      <time>2026-12-08 ${time}</time></div>
+    <div class="mb">${body}</div>
+  </div>`).join('');
+</script>
+</body>
+</html>

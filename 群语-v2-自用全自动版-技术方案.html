@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>群语 v2 · 自用全自动版 技术方案</title>
+<style>
+:root{
+  --bg:#fbfbfa; --card:#ffffff; --ink:#1c1d1f; --ink2:#5a5f66; --ink3:#8b9097;
+  --line:#e6e6e3; --line2:#f0f0ed;
+  --blue:#2f6feb; --blue-bg:#eef4fe; --blue-line:#cfdffb;
+  --teal:#0f8a7e; --teal-bg:#eaf7f5; --teal-line:#c9e9e4;
+  --amber:#b06f00; --amber-bg:#fdf3e2; --amber-line:#f1ddb8;
+  --red:#c0392b; --red-bg:#fdeeec; --red-line:#f6d2cd;
+  --gray:#6b7280; --gray-bg:#f4f4f2;
+  --mono:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#16181b; --card:#1d2023; --ink:#e8e9ea; --ink2:#a6abb2; --ink3:#7c828a;
+    --line:#2e3237; --line2:#262a2e;
+    --blue:#6ea0ff; --blue-bg:#1b2537; --blue-line:#2c3a52;
+    --teal:#4fc7b8; --teal-bg:#16292a; --teal-line:#24403f;
+    --amber:#e0a44b; --amber-bg:#2a2317; --amber-line:#41341f;
+    --red:#f0786b; --red-bg:#2c1c1b; --red-line:#452825;
+    --gray:#9aa1a9; --gray-bg:#232629;
+  }
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;
+  font-size:15px; line-height:1.75; letter-spacing:.01em; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:900px;margin:0 auto;padding:64px 28px 120px}
+.hero{padding-bottom:36px;border-bottom:1px solid var(--line);margin-bottom:48px}
+.kicker{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink3);font-weight:500}
+h1{font-size:32px;line-height:1.32;margin:14px 0 10px;font-weight:600;letter-spacing:-.01em}
+.hero p{color:var(--ink2);margin:0;max-width:660px}
+.meta{margin-top:22px;display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--ink2);background:var(--card)}
+h2{font-size:22px;font-weight:600;margin:60px 0 6px;letter-spacing:-.01em}
+h2 .num{color:var(--ink3);font-weight:500;font-size:14px;margin-right:10px;font-variant-numeric:tabular-nums}
+h3{font-size:16px;font-weight:600;margin:32px 0 10px}
+h4{font-size:14px;font-weight:600;margin:20px 0 8px;color:var(--ink2)}
+.lead{color:var(--ink2);margin:8px 0 24px;max-width:740px}
+p{margin:0 0 14px}
+strong{font-weight:600}
+em{font-style:normal;background:linear-gradient(transparent 62%, var(--amber-bg) 62%);padding:0 2px}
+.note{border-left:3px solid var(--blue);background:var(--card);padding:16px 20px;border-radius:0 10px 10px 0;margin:22px 0;font-size:14px;color:var(--ink2)}
+.note.warn{border-left-color:var(--red)}
+.note.ok{border-left-color:var(--teal)}
+.note.amber{border-left-color:var(--amber)}
+.note b{color:var(--ink)}
+.note-title{display:block;font-weight:600;color:var(--ink);margin-bottom:5px;font-size:13.5px}
+table{width:100%;border-collapse:collapse;margin:18px 0 8px;font-size:13.5px}
+th{text-align:left;font-weight:600;font-size:12px;letter-spacing:.06em;color:var(--ink3);padding:0 12px 8px;border-bottom:1px solid var(--line);text-transform:uppercase}
+td{padding:11px 12px;border-bottom:1px solid var(--line2);vertical-align:top;color:var(--ink2)}
+td:first-child{color:var(--ink);font-weight:500}
+tr:last-child td{border-bottom:none}
+table.tight td,table.tight th{padding-left:10px;padding-right:10px}
+code{font-family:var(--mono);font-size:12.5px;background:var(--gray-bg);padding:1px 5px;border-radius:4px;color:var(--ink)}
+.p{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border-radius:5px;letter-spacing:.04em;font-family:var(--mono)}
+.p0{background:var(--red-bg);color:var(--red);border:1px solid var(--red-line)}
+.p1{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-line)}
+.p2{background:var(--gray-bg);color:var(--gray);border:1px solid var(--line)}
+.mod{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px;margin:16px 0}
+.mod-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.mod-head .id{font-family:var(--mono);font-size:12px;color:var(--ink3)}
+.mod-head h4{margin:0;font-size:15px;color:var(--ink)}
+.mod ul{margin:8px 0 0;padding-left:0;list-style:none}
+.mod li{position:relative;padding-left:16px;margin:5px 0;font-size:13.5px;color:var(--ink2)}
+.mod li:before{content:"";position:absolute;left:2px;top:11px;width:4px;height:4px;border-radius:50%;background:var(--ink3)}
+.flow{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}
+.step{flex:1 1 120px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:118px}
+.step .n{font-family:var(--mono);font-size:11px;color:var(--blue);font-weight:600}
+.step .t{font-weight:600;font-size:13.5px;margin:3px 0 2px}
+.step .d{font-size:12px;color:var(--ink3);line-height:1.5}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+@media(max-width:700px){.cols{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.panel h4{margin:0 0 8px;font-size:14px}
+.panel ul{margin:0;padding-left:18px}
+.panel li{font-size:13.5px;color:var(--ink2);margin:4px 0}
+.road{margin:24px 0 0;padding-left:26px;position:relative}
+.road:before{content:"";position:absolute;left:6px;top:8px;bottom:12px;width:1px;background:var(--line)}
+.road-item{position:relative;margin-bottom:26px}
+.road-item:before{content:"";position:absolute;left:-24px;top:7px;width:9px;height:9px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue)}
+.road-item.done:before{background:var(--blue)}
+.road-item .ver{font-family:var(--mono);font-size:12px;color:var(--blue);font-weight:600}
+.road-item .goal{font-weight:600;font-size:14.5px;margin:2px 0 4px}
+.road-item .body{font-size:13.5px;color:var(--ink2)}
+.road-item .body b{color:var(--ink)}
+.redline{background:var(--red-bg);border:1px solid var(--red-line);border-radius:12px;padding:18px 22px;margin:20px 0}
+.redline ol{margin:0;padding-left:20px}
+.redline li{font-size:13.5px;color:var(--ink);margin:8px 0}
+.redline li span{color:var(--ink2)}
+.toc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 24px;margin:0 0 8px}
+.toc ol{margin:0;padding-left:20px;columns:2;column-gap:32px}
+@media(max-width:600px){.toc ol{columns:1}}
+.toc li{font-size:13.5px;margin:5px 0;color:var(--ink2)}
+.toc a{color:inherit;text-decoration:none}
+.foot{margin-top:72px;padding-top:24px;border-top:1px solid var(--line);font-size:12px;color:var(--ink3)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="kicker">Technical Brief · v2 · 自用全自动版</div>
+  <h1>群语 v2：一台机器上常驻的群消息仓库</h1>
+  <p>前提已定：<b>自己用、个人微信群、零输入全自动</b>。这份文档只解决"怎么把它做出来、有哪些坑、先做哪一块"，不再讨论商业模式。</p>
+  <div class="meta">
+    <span class="chip">风险前置换算</span>
+    <span class="chip">三条采集路线选型</span>
+    <span class="chip">数据模型与持续流</span>
+    <span class="chip">功能清单</span>
+    <span class="chip">三个里程碑</span>
+    <span class="chip">维护成本</span>
+  </div>
+</header>
+
+<nav class="toc">
+  <ol>
+    <li><a href="#d0">决策摘要</a></li>
+    <li><a href="#d1">先把风险账算清</a></li>
+    <li><a href="#d2">采集路线选型</a></li>
+    <li><a href="#d3">系统架构</a></li>
+    <li><a href="#d4">数据模型</a></li>
+    <li><a href="#d5">持续流的五个坑</a></li>
+    <li><a href="#d6">功能清单</a></li>
+    <li><a href="#d7">使用主流程</a></li>
+    <li><a href="#d8">MVP：三个里程碑</a></li>
+    <li><a href="#d9">维护成本与失效预案</a></li>
+    <li><a href="#d10">迭代方向</a></li>
+  </ol>
+</nav>
+
+<h2 id="d0"><span class="num">00</span>决策摘要</h2>
+<table>
+  <thead><tr><th style="width:16%">维度</th><th>结论</th></tr></thead>
+  <tbody>
+    <tr><td>产品形态</td><td>单机常驻工具：采集服务 + 本地数据库 + 桌面界面。三个进程，一台机器，不起服务器</td></tr>
+    <tr><td>接入方式</td><td>个人微信 PC 端，双通道采集：<b>本地库读取为主，窗口读屏兜底</b></td></tr>
+    <tr><td>自动化程度</td><td>全自动、增量、7×24 常驻。用户唯一动作是"第一次绑一次账号"</td></tr>
+    <tr><td>风险等级</td><td>中等。敞口是<b>账号封禁 + 违约</b>，不构成刑事（因为不对外提供工具）；前提是严守第 01 节的四条约束</td></tr>
+    <tr><td>不做什么</td><td>自动回复、群发、加好友、自动同意请求、云端存储、多人使用、对外分发</td></tr>
+  </tbody>
+</table>
+<div class="note amber">
+  <span class="note-title">一句话说明这次改动的实质</span>
+  <p style="margin:0">v1 假设"用户愿意手动导入"，你用一句话否掉了它——这是对的，手动导入本质是把合规成本转嫁给用户，体验必然差。v2 接受了"个人微信没有官方接口"这个事实，改为在本机做<b>只读采集</b>。产品的价值重心因此从"导入体验"整体挪到了<b>采集稳定性 + 检索质量</b>上。</p>
+</div>
+
+<h2 id="d1"><span class="num">01</span>先把风险账算清</h2>
+<p class="lead">不谈风险直接给架构是不负责任的。但也不该夸大——自用和对外卖，是两个完全不同的法律评价。</p>
+
+<h3>1.1 自用到底改变了什么</h3>
+<table class="tight">
+  <thead><tr><th style="width:22%">风险项</th><th style="width:32%">对外销售（v1 的红线）</th><th>自用（本次形态）</th></tr></thead>
+  <tbody>
+    <tr><td>《刑法》285 条第 3 款</td><td>构成要件核心是"<b>提供</b>侵入、非法控制程序、工具"。售卖即入罪，判例中技术人员一并获刑</td><td><b>不构成</b>——没有"提供"行为。这是本次形态最大的解脱</td></tr>
+    <tr><td>平台违约责任</td><td>民事索赔 + 停止运营</td><td>仍然违反用户协议，但索赔概率极低（你没有造成平台损失）</td></tr>
+    <tr><td>账号封禁</td><td>批量封禁、无法申诉</td><td><b>这是主要敞口</b>。且不可申诉、不可恢复</td></tr>
+    <tr><td>数据泄露责任</td><td>作为处理者承担全部责任</td><td>你是唯一的数据控制人，风险自担，但泄漏面也只在你自己这里</td></tr>
+  </tbody>
+</table>
+<div class="note warn">
+  <span class="note-title">但有一件事没有变</span>
+  <p style="margin:0">群里的其他人没有同意你把他们的发言抄一份存下来。这份数据你只能<b>自己看</b>：不外发、不群发、不做成公开报告、不给第三方。这不是法律条文问题，是这件事本身的正当性边界——越过它，你就从"整理自己的信息"变成"收集别人的信息"。</p>
+</div>
+
+<h3>1.2 四条硬约束（写进代码，不是写进文档）</h3>
+<table class="tight">
+  <thead><tr><th style="width:16%">约束</th><th style="width:36%">具体要求</th><th>为什么</th></tr></thead>
+  <tbody>
+    <tr><td>① 只读不写</td><td>代码里<b>不存在</b>发消息、改状态、加好友、同意请求的接口。不是"不调用"，是没有</td><td>一旦有写能力，性质从"读取"变成"控制"，风控检测等级和处理结论都会跳一档。而且这些能力对你的整理需求零价值</td></tr>
+    <tr><td>② 专用账号</td><td>采集跑在一个<b>可弃小号</b>上；若必须用主号，先导出一次全量数据做冷备</td><td>封号损失 = 群里所有关系和历史。这是唯一不可逆的损失</td></tr>
+    <tr><td>③ 环境隔离</td><td>专用设备或独立用户账户；采集环境不登录其它高价值账号；不装会互相干扰的第三方微信插件</td><td>把事故半径限制在"一个号 + 一台机器"</td></tr>
+    <tr><td>④ 数据不出机</td><td>本地加密存储；默认关闭任何云同步、遥测、崩溃上报；导出的文件自己管</td><td>泄漏是自用方案里唯一"你能完全控制"的风险，别把它放出去</td></tr>
+  </tbody>
+</table>
+
+<h2 id="d2"><span class="num">02</span>采集路线选型</h2>
+<p class="lead">三条路线都能拿到消息，差别在完整性、稳定性和"升级后还能不能活"。建议不是一个，而是一主一备。</p>
+
+<table>
+  <thead><tr><th style="width:17%">路线</th><th style="width:19%">原理</th><th style="width:14%">完整性</th><th style="width:14%">稳定性</th><th>关键判断</th></tr></thead>
+  <tbody>
+    <tr><td><b>R1 本地库读取</b><br><span class="p p0">主力</span></td><td>解密 PC 端本地消息库并增量读取</td><td>全量，含历史</td><td>依赖版本</td><td>唯一能同时做到"全自动 + 全量历史 + 零操作"的路线。代价是需要处理加密，且每次大版本升级可能失效</td></tr>
+    <tr><td><b>R2 窗口读屏</b><br><span class="p p1">兜底</span></td><td>读窗口控件树，或截图后 OCR</td><td>仅屏幕内</td><td>较差但抗升级</td><td>不碰加密、不碰协议，性质最轻。缺点是要驱动滚动、渲染变化即失效，适合做 R1 挂掉时的应急通道</td></tr>
+    <tr><td><b>R3 移动端通知</b><br><span class="p p2">不建议</span></td><td>监听通知栏 / 无障碍服务</td><td>只有摘要行</td><td>一般</td><td>内容被截断、拿不到图片和文件，"存了等于没存"。最多用来做"有新消息"的提醒</td></tr>
+  </tbody>
+</table>
+
+<h3>为什么必须做成可插拔的 Collector</h3>
+<p>这不是架构洁癖。真实情况是：<b>R1 会在某次微信升级后突然失效，而你不会提前知道。</b>如果采集逻辑和业务逻辑缠在一起，那天你就得改核心代码；如果抽象成一个接口，你只需要写一个新的 adapter，其余全部不动。</p>
+<div class="note">
+  <span class="note-title">接口只需要三个方法</span>
+  <p style="margin:0 0 6px"><code>probe()</code> 探测当前环境是否可用（版本、进程、库位置）→ 不可用则自动切到下一个 channel。</p>
+  <p style="margin:0 0 6px"><code>pull(cursor)</code> 拉取游标之后的消息，返回 <code>{messages[], nextCursor}</code>，支持按 chat 分批。</p>
+  <p style="margin:0"><code>health()</code> 返回心跳与延迟，给界面上的状态灯用。</p>
+</div>
+
+<h2 id="d3"><span class="num">03</span>系统架构</h2>
+<div class="flow">
+  <div class="step"><div class="n">进程 1</div><div class="t">采集守护</div><div class="d">常驻、自愈、双通道切换，只读</div></div>
+  <div class="step"><div class="n">进程 2</div><div class="t">处理管道</div><div class="d">归一化、去重、抽取、打标</div></div>
+  <div class="step"><div class="n">进程 3</div><div class="t">界面</div><div class="d">检索、摘要、导出，可随时关</div></div>
+  <div class="step"><div class="n">共享</div><div class="t">本地库</div><div class="d">SQLite + FTS，唯一事实来源</div></div>
+</div>
+
+<h3>三个进程而不是一个</h3>
+<table class="tight">
+  <thead><tr><th style="width:18%">拆分理由</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td>采集不能被打断</td><td>关窗口、崩溃、系统休眠都不能丢数据。采集必须独立于界面，开机自启、崩溃自恢复</td></tr>
+    <tr><td>采集可能牺牲</td><td>如果 R1 被平台针对，你要能<b>单独停掉采集进程</b>而不影响已有数据与检索。这是我建议拆进程最实际的原因</td></tr>
+    <tr><td>处理可以慢</td><td>全量历史可能上百万条，处理管道排队跑，不能阻塞采集，也不能卡住界面</td></tr>
+    <tr><td>库是唯一真源</td><td>三个进程只通过本地库通信，不搞 RPC。少一层就少一类 bug，也便于备份和迁移</td></tr>
+  </tbody>
+</table>
+
+<h2 id="d4"><span class="num">04</span>数据模型</h2>
+<p class="lead">这是全篇最不能返工的部分。表结构定错，后面所有功能都要陪着改。</p>
+
+<h3>核心表</h3>
+<table class="tight">
+  <thead><tr><th style="width:20%">表</th><th style="width:44%">关键字段</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td><code>account</code></td><td>id, wxid_hash, display_name, is_disposable</td><td>wxid 只存哈希，不存明文——库被拿走也不至于直接暴露身份</td></tr>
+    <tr><td><code>chat</code></td><td>id, account_id, type, name, owner_id, member_count, is_archived</td><td>type 区分群聊/单聊；群要记 owner，后面判断"谁能代表群说话"用得上</td></tr>
+    <tr><td><code>participant</code></td><td>id, account_id, wxid_hash, alias, display_name, remark</td><td>别名合并放在这里：同一个人在不同时期改过昵称，必须归一到一行</td></tr>
+    <tr><td><code>message</code></td><td>id, chat_id, server_id, sender_id, sent_at, kind, text_norm, raw, status, source, dedupe_key, created_at</td><td>主表。见下方四个关键设计</td></tr>
+    <tr><td><code>attachment</code></td><td>id, message_id, type, filename, size, md5, local_path, is_expired</td><td>文件与图片按 md5 归并；过期失效要留标记，不然用户以为存下来了</td></tr>
+    <tr><td><code>cursor</code></td><td>chat_id, channel, last_seq, last_ts, updated_at</td><td>增量断点，按通道分别记。这是"不全量重扫"的前提</td></tr>
+    <tr><td><code>tag</code> / <code>msg_tag</code></td><td>id, name, group; message_id, tag_id, source</td><td>source 区分人工打标与自动打标，人工的永不被模型覆盖</td></tr>
+    <tr><td><code>digest</code></td><td>id, scope, range_start, range_end, content, model, created_at</td><td>摘要结果单独存，可重生成；人工修订写覆盖层</td></tr>
+  </tbody>
+</table>
+
+<h3>四个关键设计决策</h3>
+<div class="mod">
+  <div class="mod-head"><span class="id">D1</span><h4>原始层不可变，加工结果可重算</h4></div>
+  <ul>
+    <li><code>message.raw</code> 存原始报文，永不修改；<code>text_norm</code> 是清洗后的结果，可随时重算</li>
+    <li>去重、分类、摘要全部不写回 raw。这样换算法、换模型、改规则，只是重跑一遍，不动数据</li>
+    <li>人工修订（标签修正、摘要改写）单独存覆盖层，重建时保留</li>
+  </ul>
+</div>
+<div class="mod">
+  <div class="mod-head"><span class="id">D2</span><h4>撤回和删除不删行，只改状态</h4></div>
+  <ul>
+    <li><code>status</code> 枚举：normal / recalled / deleted / edited。撤回时把 raw 保留，标记状态与撤回时间</li>
+    <li>理由是这类工具的核心价值之一就是"说出口又收回的话"——整理、对账、复盘都用得上</li>
+    <li>但界面上要<b>如实显示"已撤回"</b>，不能伪装成正常消息，否则你自己事后都分不清</li>
+  </ul>
+</div>
+<div class="mod">
+  <div class="mod-head"><span class="id">D3</span><h4>去重键分两级，别只用一个哈希</h4></div>
+  <ul>
+    <li>第一级 <code>dedupe_key = hash(chat_id + server_id)</code>：有服务端 ID 时，这是唯一可靠的键，双通道都会拿到同一个 ID，天然合并</li>
+    <li>第二级 <code>hash(chat_id + sender + sent_at + text_norm)</code>：读屏拿不到 server_id 时用它兜底</li>
+    <li>两级都算，优先用第一级；第二级命中但第一级不同，标记为 <code>suspected_dup</code> 交人工判断，<b>不自动删</b></li>
+  </ul>
+</div>
+<div class="mod">
+  <div class="mod-head"><span class="id">D4</span><h4>按 chat + 月分区，索引单独增长</h4></div>
+  <ul>
+    <li>消息量级估算：单群日均 300–500 条 → 一年 10–18 万条；跑 20 个群就是 200–360 万条/年</li>
+    <li>纯文本这个体量大概几百 MB，SQLite 完全扛得住；但 FTS 索引会膨胀到与正文同量级，需要按分区重建</li>
+    <li>附件单独放文件系统，库里只存路径与哈希——不要往 BLOB 里塞图片，备份和迁移会痛不欲生</li>
+  </ul>
+</div>
+
+<h2 id="d5"><span class="num">05</span>持续流的五个坑</h2>
+<p class="lead">从"导入一批文件"变成"接一条不断流的管道"，难点全在这里。这五条是真正会让你半夜改代码的东西。</p>
+
+<table>
+  <thead><tr><th style="width:20%">坑</th><th style="width:36%">现象</th><th>处理</th></tr></thead>
+  <tbody>
+    <tr><td>① 游标乱序</td><td>seq 在不同设备、不同步场景下不保证严格递增，漏一条就永久漏了</td><td>复合游标 <code>(sent_at, seq)</code>；每次拉取时<b>回退一个重叠窗口</b>重扫，靠去重键吸收重复。宁可多拉，不可漏拉</td></tr>
+    <tr><td>② 撤回与编辑</td><td>昨天存的消息今天被撤回，库里还是正常状态</td><td>增量同步时对比状态，更新 status；不要物理删除，也不要覆盖 raw</td></tr>
+    <tr><td>③ 双通道打架</td><td>R1 和 R2 都采到同一条，字段还不一致</td><td>以 R1 为准，<code>source</code> 记来源与置信度；R2 的记录只用来补空缺，不用来覆盖</td></tr>
+    <tr><td>④ 首次全量过大</td><td>第一次跑几十万条，界面卡死或内存爆</td><td>分批（按 chat × 时间窗）、后台队列、进度可查、可中断可续传；索引最后统一建，不要边插边建</td></tr>
+    <tr><td>⑤ 时间与时区</td><td>群消息时间来自不同设备，夏令时、系统时间错乱都会污染时间线</td><td>统一存 UTC 时间戳，展示时转本地；发现明显异常（未来时间、1970）单独标记，不参与排序</td></tr>
+  </tbody>
+</table>
+
+<div class="note">
+  <span class="note-title">一个容易忽略的正确性要求</span>
+  <p style="margin:0">所有写入必须<b>幂等</b>：同一条消息被拉三次，库里只能有一行。做法是 <code>dedupe_key</code> 建唯一索引 + <code>INSERT OR IGNORE</code>。这条守住了，上面五个坑里至少三个会自己消失。</p>
+</div>
+
+<h2 id="d6"><span class="num">06</span>功能清单</h2>
+<p class="lead">自用场景下权重要重排：<b>"能不能找回来"远比"能不能导出漂亮文件"重要。</b>v1 里靠前的交付物功能，这里全部后移。</p>
+
+<div class="note amber">
+  <span class="note-title">场景权重修正</span>
+  <p style="margin:0">v1 假设用户是"社群运营者，要出报名表"。你是自用 + 个人微信群，真实高频场景其实是三个：<b>① 爬楼补课（离开几小时，回来几百条）② 捞回某个具体信息（谁说过什么、那个链接在哪）③ 长期沉淀（行业群里的判断和情报，半年后还想翻）</b>。所以检索和摘要提权，结构化导出降权。</p>
+</div>
+
+<div class="mod">
+  <div class="mod-head"><span class="id">M1</span><h4>采集与同步</h4></div>
+  <ul>
+    <li>账号绑定与通道探测，探测失败自动降级 <span class="p p0">P0</span></li>
+    <li>全量导入（分批、可中断、可续传、进度可见） <span class="p p0">P0</span></li>
+    <li>增量守护（常驻、开机自启、崩溃自恢复、重叠窗口重扫） <span class="p p0">P0</span></li>
+    <li>采集状态面板：各群最后同步时间、延迟、失败原因 <span class="p p0">P0</span></li>
+    <li>撤回/删除/编辑状态同步 <span class="p p1">P1</span></li>
+    <li>告警：连续 N 分钟无新增或探测失败时弹通知 <span class="p p1">P1</span></li>
+    <li>第二通道（读屏）作为应急采集 <span class="p p2">P2</span></li>
+  </ul>
+</div>
+
+<div class="mod">
+  <div class="mod-head"><span class="id">M2</span><h4>清洗与归一</h4></div>
+  <ul>
+    <li>发言人别名合并（改昵称、备注名、群昵称统一到一人） <span class="p p0">P0</span></li>
+    <li>噪音过滤：系统提示、进群退群、红包、拍一拍、纯表情 <span class="p p0">P0</span></li>
+    <li>幂等去重 + 疑似重复标记 <span class="p p0">P0</span></li>
+    <li>合并转发拆条、引用回复挂父消息 <span class="p p1">P1</span></li>
+    <li>附件哈希归并、过期失效标记 <span class="p p0">P0</span></li>
+  </ul>
+</div>
+
+<div class="mod">
+  <div class="mod-head"><span class="id">M3</span><h4>检索与浏览</h4></div>
+  <ul>
+    <li>全文中检索（中文分词）+ 关键词高亮 + 跳回上下文 <span class="p p0">P0</span></li>
+    <li>四维筛选：群 × 人 × 时间 × 类型（文字/图片/文件/链接） <span class="p p0">P0</span></li>
+    <li>会话时间线视图、单联系人跨群发言汇总 <span class="p p0">P0</span></li>
+    <li>全局快捷键唤起（Cmd/Ctrl+K），从唤起到定位 &lt; 5 秒 <span class="p p0">P0</span></li>
+    <li>附件墙：按群/时间浏览所有图片与文件 <span class="p p1">P1</span></li>
+    <li>保存的检索条件（"我常查的几件事"） <span class="p p1">P1</span></li>
+    <li>语义搜索（本地 embedding），用自然语言问"上次谁提过涨价" <span class="p p2">P2</span></li>
+  </ul>
+</div>
+
+<div class="mod">
+  <div class="mod-head"><span class="id">M4</span><h4>摘要与抽取</h4></div>
+  <ul>
+    <li>规则抽取：链接、文件、手机号、地址、金额、日期 <span class="p p0">P0</span></li>
+    <li>分段摘要：按时间窗或话题边界，输出"发生了什么 / 结论 / 待办"三段 <span class="p p1">P1</span></li>
+    <li>@我 与"点名提问"汇总 <span class="p p1">P1</span></li>
+    <li>每日/每周自动生成"群日报"，托盘推送 <span class="p p1">P1</span></li>
+    <li>待办与截止时间识别 <span class="p p1">P1</span></li>
+    <li>LLM 摘要：默认关闭，可用本地模型或自带 Key，摘要必须带出处 <span class="p p1">P1</span></li>
+  </ul>
+</div>
+
+<div class="mod">
+  <div class="mod-head"><span class="id">M5</span><h4>组织与输出</h4></div>
+  <ul>
+    <li>标签体系 + 收藏/星标 + 稍后读 <span class="p p0">P0</span></li>
+    <li>按主题归档到"项目文件夹"，脱离原群仍可检索 <span class="p p1">P1</span></li>
+    <li>导出 Markdown / CSV / PDF，带时间线与来源 <span class="p p0">P0</span></li>
+    <li>导出脱敏（手机号、微信号打码）——即使是自用也建议默认开 <span class="p p0">P0</span></li>
+    <li>主题自动聚类与命名 <span class="p p2">P2</span></li>
+    <li>群内问答（RAG，答案带出处） <span class="p p2">P2</span></li>
+  </ul>
+</div>
+
+<div class="mod">
+  <div class="mod-head"><span class="id">M6</span><h4>安全与运维</h4></div>
+  <ul>
+    <li>本地库加密（至少文件级加密，密钥不落盘明文） <span class="p p0">P0</span></li>
+    <li>一键停采集 / 一键清空 / 一键备份还原 <span class="p p0">P0</span></li>
+    <li>运行日志与健康面板（自己排障用） <span class="p p0">P0</span></li>
+    <li>关闭一切外联：遥测、崩溃上报、自动更新（或改为手动确认） <span class="p p0">P0</span></li>
+    <li>定期自动冷备到指定目录 <span class="p p1">P1</span></li>
+  </ul>
+</div>
+
+<h2 id="d7"><span class="num">07</span>使用主流程</h2>
+<p class="lead">只有三条路径。设计目标很明确：<b>日常路径应该是"零动作"</b>——它自己跑，你想看时才出现。</p>
+
+<div class="flow">
+  <div class="step"><div class="n">路径 A</div><div class="t">冷启动（一次）</div><div class="d">绑账号 → 探测通道 → 全量导入（后台，可关窗）→ 索引完成通知</div></div>
+  <div class="step"><div class="n">路径 B</div><div class="t">日常（零动作）</div><div class="d">托盘常驻静默采集 → 早上一条"昨日摘要"通知 → 点开看三段式</div></div>
+  <div class="step"><div class="n">路径 C</div><div class="t">回溯（随时）</div><div class="d">Ctrl+K → 输入关键词 → 结果带群名/时间/人 → 回车定位 → 收藏或导出</div></div>
+</div>
+
+<h3>路径 B 是成败关键</h3>
+<p>"全自动"如果只是在后台默默存，用户三天就忘了它的存在，价值归零。必须有一个<b>低打扰的回报机制</b>：每天早上一条通知，内容是"昨天这 8 个群发生了什么、有 3 件事需要你处理"。这一条通知既是价值证明，也是留存引擎。做不好这一点，工具再稳也没人用。</p>
+
+<h2 id="d8"><span class="num">08</span>MVP：三个里程碑</h2>
+<p class="lead">不要一次做完。每个里程碑都应该是<b>能独立使用、能验证一件事</b>的完整切片。</p>
+
+<div class="road">
+  <div class="road-item done">
+    <div class="ver">M1 · 打通</div>
+    <div class="goal">能采到一个群，能查到一条消息</div>
+    <div class="body">范围：单账号、<b>单群</b>全量导入、落库、最小检索。<b>验证的是"采集通道到底能不能用"</b>——这是全项目最大不确定性，必须第一个证伪。如果这条走不通，后面所有设计都是空谈，及早换路线比做完再换便宜十倍。</div>
+  </div>
+  <div class="road-item">
+    <div class="ver">M2 · 可用</div>
+    <div class="goal">多群 + 增量守护 + 好用的检索</div>
+    <div class="body">范围：多群、常驻增量、幂等去重、别名合并、四维筛选、会话视图、附件墙、全局快捷键、导出。<b>验证的是"日常愿不愿意用"</b>。做到这里，产品已经能替代你翻聊天记录的手工动作。</div>
+  </div>
+  <div class="road-item">
+    <div class="ver">M3 · 好用</div>
+    <div class="goal">它开始主动告诉你发生了什么</div>
+    <div class="body">范围：三段式摘要、@我汇总、群日报推送、待办识别、标签与归档、撤回留痕。<b>验证的是"能不能不看群也不漏事"</b>——这才是"零输入"真正的兑现。</div>
+  </div>
+</div>
+
+<div class="cols">
+  <div class="panel" style="border-color:var(--teal-line)">
+    <h4 style="color:var(--teal)">每个里程碑的验收标准</h4>
+    <ul>
+      <li>M1：连续 24 小时不漏一条（用群内自己发的测试消息核对）</li>
+      <li>M2：从唤起搜索到定位目标消息 &lt; 5 秒</li>
+      <li>M2：进程连续运行 7 天不崩、不重复入库</li>
+      <li>M3：群日报的信息完整度让你不必再补看原文</li>
+    </ul>
+  </div>
+  <div class="panel">
+    <h4>明确先不做</h4>
+    <ul>
+      <li>第二通道（读屏）兜底——M2 之后再补</li>
+      <li>语义搜索、RAG 问答——数据量小时收益不明显</li>
+      <li>移动端、多设备同步</li>
+      <li>主题自动聚类——先用人工标签验证你真的需要它</li>
+      <li>任何形式的分享、协作、云端</li>
+    </ul>
+  </div>
+</div>
+
+<h2 id="d9"><span class="num">09</span>维护成本与失效预案</h2>
+<div class="note warn">
+  <span class="note-title">这是自用方案唯一被低估的成本</span>
+  <p style="margin:0 0 8px">开发是一次性的，<b>维护是长期的</b>。个人微信的本地存储结构与加密方式会随版本变化，历史上每次大版本迭代都会让一批读取工具失效。你要有心理准备：这东西大概率每年需要 2–4 次适配，每次可能是几小时，也可能是几天。</p>
+  <p style="margin:0">如果这个预期不能接受，那么诚实的建议是——退回"半自动导入"，它丑但不会坏。选择全自动，等于选择长期维护一个小型适配器。</p>
+</div>
+
+<h3>把失效做成"可恢复"，而不是"灾难"</h3>
+<table class="tight">
+  <thead><tr><th style="width:22%">措施</th><th>作用</th></tr></thead>
+  <tbody>
+    <tr><td>采集与业务解耦</td><td>失效时只换 adapter，历史数据与检索完全不受影响</td></tr>
+    <tr><td>健康检查与告警</td><td>探测失败立即通知，而不是等你某天发现三个月没数据</td></tr>
+    <tr><td>保留第二通道</td><td>R2 读屏虽然糙，但在 R1 挂掉时能保证"不断流"</td></tr>
+    <tr><td>每日冷备</td><td>任何时候都能回滚到昨天，包括因版本升级导致的库损坏</td></tr>
+    <tr><td>版本号记录</td><td>库里记下每条数据来自哪个客户端版本，出问题时能快速定位分界点</td></tr>
+  </tbody>
+</table>
+
+<h2 id="d10"><span class="num">10</span>迭代方向</h2>
+<div class="road">
+  <div class="road-item"><div class="ver">V0.1</div><div class="goal">采集 → 检索 → 导出</div><div class="body">对应 M1 + M2。目标是"从此不用手动翻记录"。</div></div>
+  <div class="road-item"><div class="ver">V0.2</div><div class="goal">主动汇报</div><div class="body">三段式摘要、群日报、@我汇总、待办识别。目标是"不看群也不漏事"。</div></div>
+  <div class="road-item"><div class="ver">V0.3</div><div class="goal">知识沉淀</div><div class="body">主题聚类、问答、跨群情报聚合。目标是"半年前的判断还能翻出来"。</div></div>
+  <div class="road-item"><div class="ver">V1.0 · 可选分叉</div><div class="goal">如果哪天要给同事/团队用</div><div class="body">必须换到<b>企业微信会话存档</b>这条合法通道。好消息是：M2–M6 全部原样复用，只有采集层重写。也就是说，现在这套投入不会因为将来要合规而作废——这是本方案最值得庆幸的一点。</div></div>
+</div>
+
+<div class="foot">
+  群语 v2 · 自用全自动版技术方案 · 本文档为工程与产品思路梳理，不构成法律意见。涉及平台协议与个人信息处理的具体判断，请在实施前自行评估；核心底线是：只读、自用、不外传。
+</div>
+
+</div>
+</body>
+</html>

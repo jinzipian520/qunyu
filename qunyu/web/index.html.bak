@@ -1,0 +1,3526 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>群语 · 本地群消息仓库</title>
+<style>
+:root{
+  --bg:#fbfbfa; --card:#fff; --ink:#1c1d1f; --ink2:#5a5f66; --ink3:#8b9097;
+  --line:#e8e8e5; --line2:#f1f1ee; --hover:#f6f6f4;
+  --accent:#2f6feb; --accent-bg:#eef4fe;
+  --warn:#b06f00; --warn-bg:#fdf3e2;
+  --ok:#0f8a7e; --ok-bg:#eaf7f5;
+  --red:#c0392b; --red-bg:#fdeeec;
+  --mark:#ffe58a; --mark-ink:#1c1d1f;
+  --mono:'SFMono-Regular',Consolas,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#16181b; --card:#1d2023; --ink:#e8e9ea; --ink2:#a6abb2; --ink3:#7c828a;
+    --line:#2e3237; --line2:#262a2e; --hover:#242830;
+    --accent:#6ea0ff; --accent-bg:#1b2537;
+    --warn:#e0a44b; --warn-bg:#2a2317;
+    --ok:#4fc7b8; --ok-bg:#16292a;
+    --red:#f0786b; --red-bg:#2c1c1b;
+    --mark:#5a4a10; --mark-ink:#f4f4f0;
+  }
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+  font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased;
+  display:flex;flex-direction:column;overflow:hidden;
+}
+button,select,input{font-family:inherit;font-size:13px;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:7px;padding:6px 12px;transition:background .12s}
+button:hover{background:var(--hover)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.primary:hover{filter:brightness(1.06)}
+
+header{border-bottom:1px solid var(--line);padding:10px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--card);flex-shrink:0}
+.brand{font-weight:600;font-size:15px;letter-spacing:.01em;display:flex;align-items:center;gap:8px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.dot.off{background:var(--red)}
+.live{font-size:11px;color:var(--ink3);padding:2px 7px;border-radius:20px;
+      border:1px solid var(--line);white-space:nowrap}
+.live.on{color:var(--ok);border-color:var(--ok);background:rgba(74,222,128,.08)}
+.live.on::before{content:"● ";font-size:8px;vertical-align:1px}
+.stats{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.chip{font-size:12px;padding:2px 9px;border-radius:999px;background:var(--hover);color:var(--ink2);border:1px solid var(--line2)}
+.chip b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+
+/* 顶部主标签：日程 / 待办 / 资料库 / 消息，都是整屏视图 */
+.tabs{display:flex;gap:3px;background:var(--hover);padding:3px;border-radius:10px;border:1px solid var(--line2)}
+.tab{border:none;background:transparent;color:var(--ink2);padding:6px 15px;border-radius:7px;
+  font-size:13px;font-weight:500;display:flex;align-items:center;gap:6px;transition:background .12s,color .12s}
+.tab:hover{background:transparent;color:var(--ink)}
+.tab.on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.10)}
+.tab b{font-size:11px;font-weight:600;padding:0 5px;border-radius:9px;background:var(--red);
+  color:#fff;font-variant-numeric:tabular-nums}
+.tab b:empty,.tab b.zero{display:none}
+
+.views{flex:1;position:relative;min-height:0}
+.view{position:absolute;inset:0;display:none;flex-direction:column;min-height:0}
+.view.on{display:flex}
+
+.bar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;padding:11px 20px;
+  border-bottom:1px solid var(--line);background:var(--card);flex-shrink:0}
+.bar input[type=text],.bar input:not([type]),.bar select{padding:7px 11px;border:1px solid var(--line);
+  border-radius:8px;background:var(--bg);outline:none}
+.bar input:focus,.bar select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-bg)}
+#schQ,#todoQ,#fileQ{flex:1;min-width:150px;max-width:520px}
+/* 下拉别把整行挤爆：窄窗口时按钮会掉到第二行，看着散 */
+.bar select{max-width:190px}
+/* 会话/发言人：可检索下拉。私聊放开后选项上百个，原生 select 要拖着找，
+   改成输入即筛——打字过滤、↑↓ 选、回车确认、Esc 或点别处收起。 */
+.bar .combo{position:relative;width:190px;flex-shrink:0;z-index:30}
+.bar .combo .cinput{width:100%;padding:7px 28px 7px 11px;border:1px solid var(--line);
+  border-radius:8px;background:var(--bg);outline:none;font-size:13px;cursor:text}
+.bar .combo .cinput:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-bg)}
+.bar .combo .caret{position:absolute;right:9px;top:50%;transform:translateY(-50%);
+  pointer-events:none;color:var(--ink3);font-size:10px}
+.bar .combo .clist{position:absolute;top:calc(100% + 5px);left:0;width:max(100%,232px);
+  max-height:300px;overflow-y:auto;background:var(--card);border:1px solid var(--line);
+  border-radius:9px;box-shadow:0 12px 28px rgba(0,0,0,.16);z-index:31;padding:4px;display:none}
+.bar .combo.open .clist{display:block}
+.bar .combo .copt{display:flex;gap:8px;align-items:baseline;padding:7px 10px;
+  border-radius:7px;font-size:12.5px;cursor:pointer;color:var(--ink)}
+.bar .combo .copt .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .combo .copt .n{color:var(--ink3);font-size:11px;flex-shrink:0;font-variant-numeric:tabular-nums}
+.bar .combo .copt:hover,.bar .combo .copt.cur{background:var(--hover)}
+.bar .combo .copt.sel{color:var(--accent);background:var(--accent-bg)}
+.bar .combo .cempty{padding:11px 8px;font-size:12px;color:var(--ink3);text-align:center}
+#q{flex:1;padding:9px 14px;border:1px solid var(--line);border-radius:9px;background:var(--bg);outline:none;font-size:14px}
+#q:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-bg)}
+.searchrow{display:flex;gap:10px;align-items:center;width:100%}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sep{width:1px;height:18px;background:var(--line)}
+.sum{margin-left:auto;font-size:12px;color:var(--ink3);display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.sum b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.sum .k{color:var(--ink3)}
+
+/* 分段选择（未完成/已完成/全部） */
+.seg{display:flex;gap:2px;background:var(--hover);padding:2px;border-radius:8px;border:1px solid var(--line2)}
+.seg button{border:none;background:transparent;color:var(--ink2);padding:5px 12px;border-radius:6px;font-size:12.5px}
+.seg button:hover{background:transparent;color:var(--ink)}
+.seg button.on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+
+.scroll{flex:1;overflow-y:auto;padding:6px 20px 48px;min-height:0}
+.scroll.narrow{padding:6px 20px 48px}
+.inner{max-width:1180px;margin:0 auto}
+
+.meta{padding:8px 0;color:var(--ink3);font-size:12px;display:flex;gap:10px;align-items:center}
+.meta.end{justify-content:center;padding:22px 0;opacity:.65}
+.more{display:block;width:100%;margin:16px 0 8px;padding:10px;border:1px solid var(--line);
+  background:transparent;color:var(--ink2);border-radius:9px;font-size:13px;cursor:pointer;
+  font-family:inherit;transition:background .12s,border-color .12s}
+.more:hover{background:var(--hover);border-color:var(--accent);color:var(--ink)}
+
+.msg{border-bottom:1px solid var(--line2);padding:11px 12px;cursor:pointer;border-radius:8px;transition:background .1s}
+.msg:hover{background:var(--hover)}
+.msg.active{background:var(--accent-bg)}
+.msg-head{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:12px;color:var(--ink3)}
+.who{color:var(--ink);font-weight:600;font-size:13px}
+.chat{background:var(--hover);padding:1px 7px;border-radius:5px;color:var(--ink2);font-size:11px}
+.msg-body{margin-top:5px;white-space:pre-wrap;word-break:break-word;font-size:13.5px}
+.msg-body.clip{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+mark{background:var(--mark);color:var(--mark-ink);border-radius:2px;padding:0 1px}
+.flag{font-size:11px;padding:0 5px;border-radius:4px;border:1px solid transparent}
+.flag.dup{background:var(--warn-bg);color:var(--warn);border-color:var(--warn)}
+.flag.recall{background:var(--red-bg);color:var(--red);border-color:var(--red)}
+.flag.noise{background:var(--hover);color:var(--ink3);border-color:var(--line)}
+.flag.sys{background:var(--hover);color:var(--ink3);border-color:var(--line)}
+.empty{padding:60px 20px;text-align:center;color:var(--ink3);font-size:13px}
+
+/* 分类标签：颜色只区分"有事"和"没事"，不搞彩虹 */
+.tag{font-size:11px;padding:0 6px;border-radius:4px;border:1px solid var(--line);color:var(--ink3);background:var(--card)}
+.tag.notice{color:var(--accent);border-color:var(--accent);background:var(--accent-bg)}
+.tag.task{color:var(--red);border-color:var(--red);background:var(--red-bg)}
+.tag.meeting{color:var(--ok);border-color:var(--ok);background:var(--ok-bg)}
+.tag.decision{color:var(--warn);border-color:var(--warn);background:var(--warn-bg)}
+.tag.material,.tag.question{color:var(--ink2)}
+
+/* ── 日程：整屏时间线 ───────────────────────────── */
+.dayh{display:flex;align-items:baseline;gap:9px;padding:14px 6px 7px;border-bottom:1px solid var(--line);
+  position:sticky;top:0;background:var(--bg);z-index:2}
+.dayh .d{font-size:13px;font-weight:600}
+.dayh .d.today{color:var(--accent)}
+.dayh .w{font-size:11.5px;color:var(--ink3)}
+.dayh .n{margin-left:auto;font-size:11.5px;color:var(--ink3)}
+.ev{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:14px;padding:11px 8px;
+  border-bottom:1px solid var(--line2);align-items:start;border-radius:8px}
+.ev.jumpable{cursor:pointer}
+.ev.jumpable:hover{background:var(--hover)}
+.ev.today{background:linear-gradient(90deg,var(--accent-bg),transparent 60%)}
+.ev .tm{font:12px/1.7 var(--mono);color:var(--ink2);text-align:right;padding-top:1px}
+.ev .tm.allday{color:var(--ink3)}
+.ev .bd{min-width:0}
+.ev .tt{font-size:14px;word-break:break-word;line-height:1.55}
+.ev .mm{margin-top:4px;font-size:12px;color:var(--ink3);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ev .k{font-size:11px;padding:0 6px;border-radius:4px;border:1px solid var(--line);white-space:nowrap;color:var(--ink2)}
+.ev.deadline .k{color:var(--red);border-color:var(--red);background:var(--red-bg)}
+.ev.exam .k{color:var(--warn);border-color:var(--warn);background:var(--warn-bg)}
+.ev.class .k{color:var(--accent);border-color:var(--accent);background:var(--accent-bg)}
+.ev.meeting .k{color:var(--ok);border-color:var(--ok);background:var(--ok-bg)}
+.ev .right{font-size:11.5px;color:var(--ink3);white-space:nowrap;text-align:right}
+
+/* ── 日程：周课表 ───────────────────────────────── */
+/* 周次条：横向滚动的一排胶囊，选中的那周跟着走 */
+.wkbar{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;padding:8px 16px 9px;
+  border-bottom:1px solid var(--line2);background:var(--card);flex-shrink:0}
+.wkbar::-webkit-scrollbar{height:6px}
+.wkbar::-webkit-scrollbar-thumb{border-width:1px}
+.wk{flex:0 0 auto;min-width:78px;padding:4px 9px 5px;border-radius:9px;border:1px solid var(--line);
+  background:var(--bg);color:var(--ink2);text-align:center;line-height:1.25}
+.wk:hover{border-color:var(--accent);color:var(--ink)}
+.wk .n{display:block;font-size:12.5px;font-weight:600;color:var(--ink)}
+.wk .n i{font-style:normal;font-size:9.5px;font-weight:500;color:var(--accent);margin-left:3px}
+.wk .r{display:block;font-size:10.5px;color:var(--ink3);font-variant-numeric:tabular-nums}
+.wk.now{box-shadow:inset 0 0 0 1px var(--accent)}
+.wk.on{background:var(--accent);border-color:var(--accent)}
+.wk.on .n,.wk.on .r{color:#fff}
+.wk.on .n i{color:rgba(255,255,255,.85)}
+
+.ttwrap{flex:1;overflow:auto;min-height:0;background:var(--bg)}
+.tt{min-width:760px;position:relative}
+.tt-h{display:grid;grid-template-columns:46px repeat(7,minmax(0,1fr));position:sticky;top:0;z-index:6;
+  background:var(--card);border-bottom:1px solid var(--line)}
+.tt-h .cor{border-right:1px solid var(--line2)}
+.tt-h .d{padding:6px 2px 7px;text-align:center;border-left:1px solid var(--line2);line-height:1.3}
+.tt-h .d .w{display:block;font-size:11px;color:var(--ink3)}
+.tt-h .d .n{display:block;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.tt-h .d.today{background:var(--accent-bg)}
+.tt-h .d.today .w,.tt-h .d.today .n{color:var(--accent)}
+/* 全天/截止：单独一条窄带，别去占 23:59 那一格 */
+.tt-ad{display:grid;grid-template-columns:46px repeat(7,minmax(0,1fr));
+  border-bottom:1px solid var(--line2);background:var(--card)}
+.tt-ad .cor{border-right:1px solid var(--line2)}
+.tt-ad .ad{border-left:1px solid var(--line2);padding:3px 3px 4px;display:flex;flex-direction:column;
+  gap:2px;min-height:24px}
+.adc{font-size:10.5px;padding:1px 5px;border-radius:4px;background:var(--red-bg);color:var(--red);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;position:relative}
+/* 手工加的全天项才有删除键，hover 时从右侧滑出来 */
+.adc.hasdel{padding-right:15px}
+.adc .del{position:absolute;right:0;top:0;bottom:0;width:14px;padding:0;border:none;
+  border-radius:0 4px 4px 0;background:rgba(0,0,0,.22);color:inherit;
+  font-size:9px;line-height:1;opacity:0;transition:opacity .1s}
+.adc:hover .del{opacity:1}
+.adc .del:hover,.adc .del.armed{background:var(--red);color:#fff;opacity:1}
+.adc.class{background:var(--accent-bg);color:var(--accent)}
+.adc.exam{background:var(--warn-bg);color:var(--warn)}
+.adc.meeting{background:var(--ok-bg);color:var(--ok)}
+.tt-b{display:grid;grid-template-columns:46px repeat(7,minmax(0,1fr));position:relative}
+.tt-axis{position:relative;border-right:1px solid var(--line2)}
+.tt-axis .p{position:absolute;right:5px;text-align:right;line-height:1.2}
+.tt-axis .p b{display:block;font-size:12px;font-weight:600;color:var(--ink2);
+  font-variant-numeric:tabular-nums}
+.tt-axis .p span{display:block;font-size:9.5px;color:var(--ink3);font-variant-numeric:tabular-nums}
+.tt-col{position:relative;border-left:1px solid var(--line2)}
+.tt-col .ln{position:absolute;left:0;right:0;border-top:1px dashed var(--line2)}
+.tt-col.today{background:rgba(47,111,235,.035)}
+/* 课程块：颜色由 --h（色相）决定，深浅交给主题，不写死 */
+.blk{position:absolute;border-radius:7px;padding:4px 6px;overflow:hidden;cursor:pointer;
+  border-left:3px solid hsl(var(--h) 55% 58%);
+  background:hsl(var(--h) 70% 93%);color:hsl(var(--h) 45% 26%);
+  font-size:11.5px;line-height:1.32;transition:filter .12s,opacity .12s}
+.blk:hover{filter:brightness(.97);box-shadow:0 1px 6px rgba(0,0,0,.10)}
+.blk .bt{font-weight:600;font-size:11.5px;display:-webkit-box;-webkit-line-clamp:4;
+  -webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+/* 高度不够就少放几行：行数是按"能放下几行整字"定的，
+   硬截会把一行切成两半，看着像渲染坏了 */
+.blk.md .bt{-webkit-line-clamp:2}
+.blk.sm{padding:2px 6px}
+.blk.sm .bt{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blk .bm{font-size:10px;opacity:.78;margin-top:1px;font-variant-numeric:tabular-nums}
+.blk .bp{font-size:10px;opacity:.72;margin-top:1px;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis}
+.blk.sm .bm,.blk.sm .bp{display:none}
+.blk.dim{opacity:.2}
+.nowline{position:absolute;border-top:2px solid var(--red);z-index:5;pointer-events:none}
+.nowline::before{content:"";position:absolute;left:-3px;top:-4px;width:6px;height:6px;
+  border-radius:50%;background:var(--red)}
+@media (prefers-color-scheme:dark){
+  .blk{background:hsl(var(--h) 30% 24%);color:hsl(var(--h) 62% 84%);
+    border-left-color:hsl(var(--h) 45% 55%)}
+  .tt-col.today{background:rgba(110,160,255,.05)}
+}
+/* 课表/列表切换：两套内容只显示一套 */
+#v-schedule #schRange,#v-schedule #btnWeekNow{display:none}
+#v-schedule.list #schRange{display:block}
+#v-schedule:not(.list) #btnWeekNow{display:inline-block}
+#v-schedule.list .wkbar,#v-schedule.list .ttwrap{display:none}
+#v-schedule:not(.list) #schBody{display:none}
+#btnRemind.on{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+#btnRemind:disabled{opacity:.5;cursor:default}
+
+/* ── 居中弹窗（新建日程 / 导入课表共用） ─────────── */
+.evmodal{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.34);padding:20px}
+.evmodal.on{display:flex}
+.evmodal .box{width:min(470px,100%);background:var(--card);border:1px solid var(--line);
+  border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.26);overflow:hidden;
+  animation:evIn .14s ease-out}
+@keyframes evIn{from{transform:translateY(6px);opacity:.6}to{transform:none;opacity:1}}
+.evmodal .hd{display:flex;align-items:center;gap:10px;padding:13px 18px;border-bottom:1px solid var(--line2)}
+.evmodal .hd b{font-size:14px}
+.evmodal .hd .x{margin-left:auto;border:none;background:transparent;color:var(--ink3);font-size:15px;padding:2px 7px}
+.evmodal .hd .x:hover{background:var(--hover);color:var(--ink)}
+.evmodal .bd{padding:16px 18px;display:grid;gap:12px}
+.evmodal .row{display:grid;gap:5px}
+.evmodal .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.evmodal label{font-size:12px;color:var(--ink3)}
+.evmodal input[type=text],.evmodal input[type=date],.evmodal input[type=time],.evmodal select{
+  width:100%;padding:8px 11px;border:1px solid var(--line);border-radius:8px;
+  background:var(--bg);outline:none;font-size:13px}
+.evmodal input:focus,.evmodal select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-bg)}
+.evmodal input:disabled{opacity:.45}
+.evmodal .chk{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink2);padding-top:20px}
+.evmodal .chk input{width:15px;height:15px;accent-color:var(--accent);cursor:pointer}
+.evmodal .ft{display:flex;gap:9px;align-items:center;padding:12px 18px;
+  border-top:1px solid var(--line2);background:var(--bg)}
+.evmodal .ft .sp{margin-left:auto}
+.evmodal .err{font-size:12px;color:var(--red);min-height:17px}
+.evmodal .err:empty{display:none}
+/* 导入课表：缩略图 + 识别结果列表 */
+#impForm .thumb{border:1px solid var(--line);border-radius:9px;background:var(--bg);
+  padding:8px;text-align:center;min-height:70px}
+#impForm .thumb img{max-width:100%;max-height:150px;border-radius:6px}
+#impForm .res{max-height:230px;overflow:auto;display:grid;gap:6px}
+.imp-row{display:flex;gap:9px;align-items:baseline;font-size:12px;color:var(--ink2);
+  padding:6px 9px;background:var(--hover);border-radius:7px;flex-wrap:wrap}
+.imp-row .t{font-weight:600;color:var(--ink);flex-shrink:0}
+.imp-row .w{margin-left:auto;color:var(--ink3);font-size:11px;flex-shrink:0}
+
+/* ── 日程来源管理 ─────────────────────────────────── */
+#srcForm .res{max-height:300px;overflow:auto;display:grid;gap:6px}
+.src-row{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--ink);
+  padding:8px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.src-row:hover{background:var(--hover)}
+.src-row input{width:16px;height:16px;accent-color:var(--accent);cursor:pointer;flex-shrink:0}
+.src-row .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.src-row .ct{margin-left:auto;flex-shrink:0;font-size:11px;color:var(--ink3);
+  padding:1px 7px;border-radius:5px;border:1px solid var(--line)}
+.src-row.off .nm{color:var(--ink3);text-decoration:line-through}
+.src-row .tag{flex-shrink:0;font-size:11px;color:var(--accent)}
+
+/* 手工加的日程才给删：自动抽的删了重扫又回来，给了按钮只会让人困惑 */
+.blk .del{position:absolute;top:2px;right:2px;width:16px;height:16px;padding:0;line-height:14px;
+  text-align:center;border:none;border-radius:4px;background:rgba(0,0,0,.3);color:#fff;
+  font-size:11px;opacity:0;transition:opacity .1s;z-index:2}
+.blk:hover .del{opacity:1}
+.blk .del:hover{background:var(--red)}
+.ev .del{margin-left:8px;border:1px solid var(--line);background:transparent;color:var(--ink3);
+  border-radius:5px;padding:1px 7px;font-size:11px;opacity:0;transition:opacity .1s}
+.ev:hover .del{opacity:1}
+.ev .del:hover{border-color:var(--red);color:var(--red)}
+/* 第一次点只是"上膛"，按钮变红并换成"确认" */
+.blk .del.armed{opacity:1;background:var(--red)}
+.ev .del.armed{opacity:1;border-color:var(--red);color:#fff;background:var(--red)}
+
+/* ── 日程右键菜单 ─────────────────────────────────── */
+/* 自己画一个小菜单，不用浏览器默认的——默认菜单没法做"修改/删除" */
+.evmenu{position:fixed;z-index:90;min-width:158px;background:var(--card);
+  border:1px solid var(--line);border-radius:10px;padding:5px;
+  box-shadow:0 12px 34px rgba(0,0,0,.22)}
+.evmenu[hidden]{display:none}
+.evmenu button{display:block;width:100%;text-align:left;border:none;background:transparent;
+  padding:8px 12px;border-radius:7px;font-size:13px;color:var(--ink);cursor:pointer}
+.evmenu button:hover:not([disabled]){background:var(--hover)}
+.evmenu button.danger:hover:not([disabled]){background:var(--red-bg);color:var(--red)}
+.evmenu button[disabled]{opacity:.42;cursor:default}
+.evmenu .sep{border:none;border-top:1px solid var(--line2);margin:4px 2px}
+
+/* ── AI 助手 ─────────────────────────────────────── */
+/* 选择模式：勾选只表示"要交给 AI"，不改完成状态 */
+#aiBar{display:none;gap:10px;align-items:center;padding:10px 20px;border-top:1px solid var(--line);
+  background:var(--card);flex-shrink:0}
+#aiBar.on{display:flex}
+#aiBar .n{font-size:12.5px;color:var(--ink2)}
+#aiBar .n b{color:var(--accent);font-variant-numeric:tabular-nums}
+#aiBar .sp{margin-left:auto}
+#aiBar select{padding:6px 10px;border:1px solid var(--line);border-radius:7px;background:var(--bg)}
+.todo .pick{accent-color:var(--accent)}
+#v-todos.picking .todo{background:transparent}
+#v-todos.picking .todo .txt{cursor:pointer}
+#v-todos.picking .todo:hover{background:var(--accent-bg)}
+.todo.picked{background:var(--accent-bg)}
+
+/* AI 对话：能接着说下去的窗口，不是"看一次结果"的弹层 */
+#chat{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.42);padding:24px}
+#chat.on{display:flex}
+#chat .cbox{width:min(860px,100%);height:min(780px,100%);display:flex;flex-direction:column;
+  background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;
+  box-shadow:0 20px 60px rgba(0,0,0,.3)}
+#chat .cmain{display:flex;flex:1;min-height:0}
+/* 左侧历史会话栏：记录都在，点一下就能接着聊 */
+#chatHist{width:200px;flex-shrink:0;border-right:1px solid var(--line2);background:var(--bg);
+  display:flex;flex-direction:column;overflow:hidden}
+#chatHist .hhead{padding:9px 12px;font-size:12px;color:var(--ink3);border-bottom:1px solid var(--line2);
+  flex-shrink:0;display:flex;align-items:center;gap:6px}
+#chatHist .hhead .sp{margin-left:auto}
+#chatHist .hlist{flex:1;overflow-y:auto;padding:6px}
+#chatHist .hitem{display:block;width:100%;text-align:left;padding:8px 10px;border-radius:8px;
+  border:none;background:transparent;cursor:pointer;font-size:12.5px;color:var(--ink2);
+  line-height:1.45;overflow:hidden}
+#chatHist .hitem .t{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+#chatHist .hitem .d{display:block;font-size:10.5px;color:var(--ink3);margin-top:2px}
+#chatHist .hitem:hover{background:var(--hover)}
+#chatHist .hitem.cur{background:var(--accent-bg)}
+#chatHist .hitem.cur .t{color:var(--accent)}
+#chatHist .hdel{flex-shrink:0;margin-left:auto;color:var(--ink3);font-size:11px;padding:2px 6px;
+  border-radius:5px;border:none;background:transparent;cursor:pointer;opacity:0}
+#chatHist .hitem:hover .hdel{opacity:1}
+#chatHist .hdel:hover{color:var(--red)}
+#chatHist .hempty{padding:16px 12px;font-size:12px;color:var(--ink3);line-height:1.6}
+#chatRight{flex:1;min-width:0;display:flex;flex-direction:column}
+@media (max-width:640px){#chatHist{width:150px}}
+#chat header{display:flex;gap:9px;align-items:center;padding:11px 16px;
+  border-bottom:1px solid var(--line2);flex-shrink:0}
+#chat header b{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:42%}
+#chat header .m{font-size:11.5px;color:var(--ink3)}
+#chat header .sp{margin-left:auto}
+#chat header button{font-size:12px}
+#chat header .x{border:none;background:transparent;color:var(--ink3);font-size:15px;
+  padding:2px 7px;border-radius:6px;cursor:pointer}
+#chat header .x:hover{background:var(--hover);color:var(--ink)}
+#chatBody{flex:1;overflow-y:auto;padding:16px 18px;display:flex;flex-direction:column;gap:11px}
+#chatBody .msg{display:flex;gap:8px}
+#chatBody .msg.me{justify-content:flex-end}
+#chatBody .bub{padding:9px 13px;border-radius:12px;font-size:13.5px;line-height:1.75;
+  white-space:pre-wrap;word-break:break-word;max-width:86%;color:var(--ink);
+  user-select:text;-webkit-user-select:text}
+#chatBody .me .bub{background:var(--accent-bg);border:1px solid var(--accent-bg);color:var(--ink)}
+#chatBody .ai .bub{background:var(--bg);border:1px solid var(--line2);color:var(--ink)}
+#chatBody .ai .bub.err{color:var(--red);border-color:var(--red)}
+#chatBody .wait{color:var(--ink3);display:inline-flex;gap:7px;align-items:center}
+#chatBody .wait i{width:5px;height:5px;border-radius:50%;background:var(--ink3);
+  display:inline-block;animation:blink 1.1s infinite}
+#chatBody .wait i:nth-child(2){animation-delay:.18s}
+#chatBody .wait i:nth-child(3){animation-delay:.36s}
+@keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+/* 引用过的文件：它到底翻了什么，得让人能核对 */
+#chatBody .refs{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+#chatBody .refs button{font-size:11px;padding:3px 9px;border:1px solid var(--line);
+  border-radius:999px;background:var(--card);color:var(--ink2);max-width:260px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+#chatBody .refs button:hover{border-color:var(--accent);color:var(--accent)}
+#chatBody .refs button.gen{border-color:var(--accent);color:var(--accent);background:var(--accent-bg)}
+#chatBody .chatEmpty{display:flex;flex-direction:column;gap:8px;padding:26px 4px;align-items:flex-start}
+#chatBody .chatEmpty .hint{font-size:12px;color:var(--ink3);margin:0 0 2px;user-select:text}
+#chatBody .chatEmpty button{text-align:left;font-size:12.5px;padding:8px 12px;border-radius:9px;
+  border:1px solid var(--line);background:var(--bg);color:var(--ink2);cursor:pointer;max-width:100%}
+#chatBody .chatEmpty button:hover{border-color:var(--accent);color:var(--accent)}
+#chat .cfoot{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--line2);
+  background:var(--bg);flex-shrink:0;align-items:flex-end}
+#chat .cfoot textarea{flex:1;resize:none;min-height:38px;max-height:132px;padding:9px 12px;
+  border:1px solid var(--line);border-radius:10px;background:var(--card);font-family:inherit;
+  font-size:13.5px;line-height:1.55;outline:none;color:var(--ink)}
+#chat .cfoot textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-bg)}
+#chat .cfoot .tip{font-size:11px;color:var(--ink3);padding:0 0 11px 2px;white-space:nowrap}
+@media (max-width:640px){#chat .cfoot .tip{display:none}}
+
+/* 勾了待办后打开对话框：顶部一条提示，说明带着几条待办、可取消 */
+#chatPendingBar{display:flex;gap:10px;align-items:center;padding:8px 16px;
+  background:var(--accent-bg);border-bottom:1px solid var(--line2);font-size:12.5px;
+  color:var(--ink);flex-shrink:0}
+#chatPendingBar b{color:var(--accent);font-variant-numeric:tabular-nums}
+#chatPendingBar .sp{margin-left:auto}
+#chatPendingBar button{font-size:11.5px;padding:3px 10px;color:var(--ink2)}
+
+/* 自动化结果：只读的一段文字 */
+#runView{position:fixed;inset:0;z-index:71;display:none;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.42);padding:28px}
+#runView.on{display:flex}
+#runView .box{width:min(680px,100%);max-height:100%;display:flex;flex-direction:column;
+  background:var(--card);border:1px solid var(--line);border-radius:13px;overflow:hidden;
+  box-shadow:0 20px 60px rgba(0,0,0,.3)}
+#runView header{display:flex;gap:9px;align-items:center;padding:11px 16px;
+  border-bottom:1px solid var(--line2);flex-shrink:0}
+#runView header b{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#runView header .m{font-size:11.5px;color:var(--ink3);margin-left:auto}
+#runView header .x{border:none;background:transparent;color:var(--ink3);font-size:15px;
+  padding:2px 7px;border-radius:6px;cursor:pointer}
+#runView .rbody{flex:1;overflow-y:auto;padding:16px 18px;white-space:pre-wrap;
+  font-size:13.5px;line-height:1.75;word-break:break-word}
+#runView .rbody.err{color:var(--red)}
+
+/* 助手页：配置卡 / 规则卡 / 历史 */
+.card{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:15px 17px;margin-bottom:14px}
+.card h3{margin:0 0 4px;font-size:13.5px;font-weight:600}
+.card .hint{font-size:12px;color:var(--ink3);margin-bottom:12px;line-height:1.6}
+.card .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:11px}
+/* 规则表单四个字段挤一行：名字长、时刻短，按比例分比等分省地方 */
+.card .rg{grid-template-columns:minmax(0,1.7fr) minmax(0,1.1fr) 92px minmax(0,1.2fr)}
+@media (max-width:820px){.card .rg{grid-template-columns:1fr 1fr}}
+.card .f{display:grid;gap:5px}
+.card label{font-size:11.5px;color:var(--ink3)}
+.card input,.card select,.card textarea{width:100%;padding:8px 11px;border:1px solid var(--line);
+  border-radius:8px;background:var(--bg);outline:none;font-size:13px;font-family:inherit}
+.card textarea{resize:vertical;min-height:62px;line-height:1.6}
+.card input:focus,.card select:focus,.card textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-bg)}
+.card .row{display:flex;gap:9px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.card .row .sp{margin-left:auto}
+.rule{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:11px 0;
+  border-top:1px solid var(--line2);align-items:start}
+.rule:first-of-type{border-top:none}
+.rule .nm{font-size:13px;font-weight:600}
+.rule .ds{font-size:12px;color:var(--ink3);margin-top:3px;line-height:1.55}
+.rule .ops{display:flex;gap:6px}
+.rule .ops button{padding:3px 9px;font-size:11.5px;border-radius:6px}
+.run{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line2);font-size:12.5px;align-items:baseline}
+.run:first-of-type{border-top:none}
+.run .st{font-size:10.5px;padding:0 6px;border-radius:4px;border:1px solid var(--line);color:var(--ink3);flex-shrink:0}
+.run .st.done{color:var(--ok);border-color:var(--ok)}
+.run .st.error{color:var(--red);border-color:var(--red)}
+.run .tt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.run .at{color:var(--ink3);font-size:11.5px;flex-shrink:0;cursor:pointer}
+.run .at:hover{color:var(--accent)}
+/* 最近对话行：整行可点，直接翻出那次对话 */
+.chat-row{display:flex;gap:10px;padding:9px 6px;border-top:1px solid var(--line2);
+  font-size:12.5px;align-items:baseline;border-radius:7px;cursor:pointer}
+.chat-row:first-of-type{border-top:none}
+.chat-row:hover{background:var(--hover)}
+.chat-row .tt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+.chat-row .at{color:var(--ink3);font-size:11.5px;flex-shrink:0;font-variant-numeric:tabular-nums}
+
+/* 产出物列表：点一行用系统程序打开 */
+.gen-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;
+  padding:11px 8px;border-bottom:1px solid var(--line2);align-items:center;
+  border-radius:8px;cursor:pointer}
+.gen-row:hover{background:var(--hover)}
+.gen-row .nm{font-size:13.5px;font-weight:500;color:var(--ink);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gen-row .sub{margin-top:3px;font-size:11.5px;color:var(--ink3);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gen-row .sz{font-size:12px;color:var(--ink3);white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* ── 待办：整屏列表 ─────────────────────────────── */
+.todo{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:13px;padding:12px 8px;
+  border-bottom:1px solid var(--line2);align-items:start;border-radius:8px}
+.todo:hover{background:var(--hover)}
+.todo input[type=checkbox]{margin-top:4px;width:16px;height:16px;accent-color:var(--accent);cursor:pointer}
+.todo .t{font-size:14px;word-break:break-word;line-height:1.55}
+.todo.done .t{text-decoration:line-through;color:var(--ink3)}
+.todo .meta2{margin-top:5px;font-size:12px;color:var(--ink3);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.todo a.jump{color:var(--accent);text-decoration:none;font-size:11.5px}
+.todo a.jump:hover{text-decoration:underline}
+.todo .right{display:flex;flex-direction:column;gap:5px;align-items:flex-end}
+.pill{font-size:11px;padding:1px 7px;border-radius:5px;border:1px solid var(--line);white-space:nowrap}
+.pill.high{color:var(--red);border-color:var(--red);background:var(--red-bg)}
+.pill.due{color:var(--warn);border-color:var(--warn);background:var(--warn-bg)}
+.pill.over{color:#fff;border-color:var(--red);background:var(--red)}
+
+/* ── 资料库：整屏文件列表 ───────────────────────── */
+/* 分类条：一行胶囊，点一下只看这一类 */
+.cats{display:flex;gap:6px;flex-wrap:wrap;padding:9px 20px;border-bottom:1px solid var(--line2);
+  background:var(--card);flex-shrink:0;align-items:center}
+.cats .c{border:1px solid var(--line);background:var(--bg);color:var(--ink2);border-radius:999px;
+  padding:3px 11px;font-size:12.5px;display:flex;gap:6px;align-items:center;transition:background .12s,color .12s,border-color .12s}
+.cats .c:hover{background:var(--hover);color:var(--ink);border-color:var(--accent)}
+.cats .c b{font-size:11.5px;font-weight:600;color:var(--ink3);font-variant-numeric:tabular-nums}
+.cats .c.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.cats .c.on b{color:rgba(255,255,255,.82)}
+.cats .c.zero{opacity:.42}
+.grp{position:sticky;top:0;z-index:2;background:var(--bg);padding:11px 8px 5px;
+  font-size:12.5px;font-weight:600;color:var(--ink);display:flex;gap:8px;align-items:baseline;
+  border-bottom:1px solid var(--line2)}
+.grp b{font-size:11.5px;font-weight:500;color:var(--ink3)}
+.file{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;padding:11px 8px;
+  border-bottom:1px solid var(--line2);align-items:center;cursor:pointer;border-radius:8px}
+.file:hover{background:var(--hover)}
+.file .nm{font-size:13.5px;word-break:break-all;line-height:1.5}
+.file .sub{margin-top:3px;font-size:11.5px;color:var(--ink3);display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.file .ct{font-size:10.5px;padding:0 5px;border-radius:4px;border:1px solid var(--line);color:var(--ink3);
+  white-space:nowrap;flex-shrink:0}
+.file .sz{font-size:12px;color:var(--ink3);white-space:nowrap;font-variant-numeric:tabular-nums}
+.file .pv,.gen-row .pv{font-size:11.5px;padding:2px 9px;border-radius:5px;background:transparent;
+  border:1px solid var(--line);color:var(--ink2);cursor:pointer;flex-shrink:0}
+.file .pv:hover,.gen-row .pv:hover{border-color:var(--accent);color:var(--accent)}
+
+/* ── 上下文：整屏覆盖 ───────────────────────────── */
+#ctxView{position:fixed;inset:0;background:var(--bg);z-index:55;display:none;flex-direction:column}
+#ctxView.on{display:flex}
+#ctxView header{padding:10px 20px;gap:12px}
+#ctxView .back{border:none;background:transparent;color:var(--accent);font-size:13px;padding:4px 8px}
+#ctxView .back:hover{background:var(--accent-bg)}
+#ctxView .ctxscroll{flex:1;overflow-y:auto;padding:10px 20px 40px}
+#ctxView .inner{max-width:900px;margin:0 auto}
+.ctx .msg{border-bottom:none;padding:9px 12px;cursor:default}
+.ctx .msg.anchor{background:var(--accent-bg);border:1px solid var(--accent);border-radius:9px;padding:11px 12px}
+
+/* 内置预览：整屏打开，不跳外部程序 */
+#viewer{position:fixed;inset:0;background:var(--bg);z-index:60;display:none;flex-direction:column}
+#viewer.on{display:flex}
+.vbox{background:var(--card);width:100%;height:100%;display:flex;flex-direction:column;overflow:hidden}
+.vhead{display:flex;gap:8px;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);
+  flex-wrap:wrap;flex-shrink:0}
+.vhead .nm{font-size:13px;font-weight:600;flex:1;min-width:120px;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.vhead .vmeta{font-size:11.5px;color:var(--ink3);white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;max-width:38%}
+.vhead button{padding:4px 9px;font-size:12px}
+.vbody{position:relative;flex:1;overflow:auto;background:var(--bg);display:flex;flex-direction:column;min-height:0}
+.vbody .vfill{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+.vbody img{max-width:100%;max-height:100%;object-fit:contain;margin:auto;display:block}
+.vbody iframe,.vbody video{background:#000}
+.vbody audio{margin:auto;width:80%}
+.vbody pre{margin:0;padding:18px 22px;font:12.5px/1.75 var(--mono);white-space:pre-wrap;
+  word-break:break-word;color:var(--ink)}
+.vnote{font-size:11.5px;color:var(--ink3);padding:6px 22px 14px}
+.vnone{margin:auto;text-align:center;color:var(--ink3);font-size:13px;padding:44px 24px;line-height:1.9}
+.vsheet{padding:14px 18px 20px}
+.vsheet h4{margin:0 0 8px;font-size:12px;color:var(--ink2);font-weight:600}
+.vsheet table{border-collapse:collapse;font-size:12.5px}
+.vsheet td{border:1px solid var(--line);padding:3px 9px;max-width:340px;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap;vertical-align:top}
+.vsheet tr:first-child td{background:var(--hover);font-weight:600;position:sticky;top:0}
+.vsheet td:empty::after{content:" ";}
+.vpdf{display:flex;flex-direction:column;width:100%;flex:1;min-height:0}
+.vpdfpage{flex:1;overflow:auto;padding:14px;display:flex;justify-content:center;align-items:flex-start}
+.vpdfpage img{width:100%;max-width:900px;height:auto;max-height:none;background:#fff;
+  box-shadow:0 2px 16px rgba(0,0,0,.16);border-radius:2px}
+.vpdfbar{display:flex;gap:8px;align-items:center;justify-content:center;padding:7px 12px;
+  border-top:1px solid var(--line);font-size:12px;color:var(--ink2);flex-shrink:0}
+.vpdfbar button{padding:3px 10px;font-size:12px}
+.vpdfbar button:disabled{opacity:.45;cursor:default}
+
+.hint{font-size:11.5px;color:var(--ink3);padding:6px 4px;line-height:1.5}
+footer{border-top:1px solid var(--line);padding:7px 20px;display:flex;gap:8px;align-items:center;
+  background:var(--card);font-size:12px;color:var(--ink3);flex-shrink:0}
+.toast{position:fixed;bottom:60px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);
+  padding:8px 16px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:80}
+.toast.on{opacity:1}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px;border:3px solid var(--bg)}
+@media (max-width:860px){
+  .stats{display:none}
+  .tab{padding:6px 10px;font-size:12.5px}
+  .ev{grid-template-columns:74px minmax(0,1fr);}
+  .ev .right{display:none}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand"><span class="dot" id="dot"></span>群语</div>
+  <nav class="tabs" id="tabs">
+    <button class="tab on" data-view="schedule">日程</button>
+    <button class="tab" data-view="todos">待办 <b id="todoN"></b></button>
+    <button class="tab" data-view="agent">助手</button>
+    <button class="tab" data-view="outputs">产出物</button>
+    <button class="tab" data-view="files">资料库</button>
+    <button class="tab" data-view="messages">消息</button>
+  </nav>
+  <button id="btnSync">立即同步</button>
+  <div class="stats" id="stats"></div>
+</header>
+
+<div class="views">
+
+  <!-- ① 日程：周课表（默认）+ 列表 -->
+  <section class="view on" id="v-schedule">
+    <div class="bar">
+      <div class="seg" id="schMode">
+        <button data-mode="grid" class="on">课表</button>
+        <button data-mode="list">列表</button>
+      </div>
+      <input id="schQ" type="text" placeholder="搜课程、地点、群名…" autocomplete="off">
+      <select id="schKind">
+        <option value="">全部类型</option>
+        <option value="deadline">截止</option>
+        <option value="class">上课</option>
+        <option value="exam">考试</option>
+        <option value="meeting">会议</option>
+        <option value="activity">活动</option>
+        <option value="other">其他</option>
+      </select>
+      <select id="schRange">
+        <option value="1">今天</option>
+        <option value="7">未来 7 天</option>
+        <option value="30" selected>未来 30 天</option>
+        <option value="90">未来 3 个月</option>
+        <option value="365">未来一年</option>
+      </select>
+      <button id="btnNewEvent" class="primary" title="自己加一条日程（N）">+ 新建</button>
+      <button id="btnImportCourse" title="从图片导入课程表（截图、拍照都行）">导入课表</button>
+      <button id="btnSchSources" title="选择哪些群参与日程抽取，屏蔽广告等无用来源">来源</button>
+      <input type="file" id="impFile" accept="image/png,image/jpeg,image/webp,image/gif" style="display:none">
+      <button id="btnWeekNow" title="回到这一周">本周</button>
+      <button id="btnRemind" class="remind" title="日程开始前 30 分钟在右下角弹窗">提醒</button>
+      <button id="btnSchRefresh" title="重新读取（同步后会自动刷新）">刷新</button>
+      <div class="sum" id="schSum"></div>
+    </div>
+    <div class="wkbar" id="wkBar"></div>
+    <div class="ttwrap" id="ttWrap"></div>
+    <div class="scroll" id="schBody"><div class="inner"></div></div>
+  </section>
+
+  <!-- ② 待办 -->
+  <section class="view" id="v-todos">
+    <div class="bar">
+      <div class="seg" id="todoSeg">
+        <button data-status="open" class="on">未完成</button>
+        <button data-status="done">已完成</button>
+        <button data-status="all">全部</button>
+      </div>
+      <select id="todoChat"><option value="">全部群</option></select>
+      <select id="todoRange" title="只看这段时间里的待办（已完成按完成时间算）">
+        <option value="7" selected>近一周</option>
+        <option value="30">近一月</option>
+        <option value="90">近三月</option>
+        <option value="0">全部</option>
+      </select>
+      <input id="todoQ" type="text" placeholder="搜待办内容、负责人…" autocomplete="off">
+      <button id="btnEnrich" title="对还没整理的消息做分类、抽待办、抽日程、归档文件">整理</button>
+      <button id="btnAiPick" title="勾几条待办，交给 AI 处理">AI 处理</button>
+      <div class="sum" id="todoSum"></div>
+    </div>
+    <div class="scroll" id="todoBody"><div class="inner"></div></div>
+    <div id="aiBar">
+      <span class="n">已选 <b id="aiCount">0</b> 条</span>
+      <select id="aiMode" title="要 AI 做什么"></select>
+      <span class="sp"></span>
+      <button id="aiCancel">取消</button>
+      <button id="aiGo" class="primary" disabled>让 AI 处理</button>
+    </div>
+  </section>
+
+  <!-- ②½ 助手：配置、自动化规则、运行记录 -->
+  <section class="view" id="v-agent">
+    <div class="bar">
+      <strong style="font-size:13px">AI 助手</strong>
+      <div class="sum" id="agentSum"></div>
+    </div>
+    <div class="scroll" id="agentBody"><div class="inner"></div></div>
+  </section>
+
+  <!-- ②⅝ 产出物：AI 生成的文件单列一屏，点一行就用系统程序打开 -->
+  <section class="view" id="v-outputs">
+    <div class="bar">
+      <strong style="font-size:13px">产出物</strong>
+      <button id="btnGenRefresh">刷新</button>
+      <button id="btnGenDir">打开目录</button>
+      <div class="sum" id="genSum"></div>
+    </div>
+    <div class="scroll" id="genBody"><div class="inner"></div></div>
+  </section>
+
+  <!-- ③ 资料库 -->
+  <section class="view" id="v-files">
+    <div class="bar">
+      <input id="fileQ" type="text" placeholder="搜文件名…" autocomplete="off">
+      <select id="fileChat"><option value="">全部群</option></select>
+      <select id="fileGroup" title="怎么归类排列">
+        <option value="time">按时间排</option>
+        <option value="topic">按内容分类</option>
+        <option value="chat">按群分组</option>
+        <option value="month">按月分组</option>
+        <option value="kind">按文件类型</option>
+      </select>
+      <button id="btnFileSync">整理文件</button>
+      <button id="btnFileOpen">打开目录</button>
+      <div class="sum" id="fileSum"></div>
+    </div>
+    <div class="cats" id="fileCats"></div>
+    <div class="scroll" id="fileBody"><div class="inner"></div></div>
+  </section>
+
+  <!-- ④ 消息检索 -->
+  <section class="view" id="v-messages">
+    <div class="bar">
+      <div class="searchrow">
+        <input id="q" placeholder="搜索消息…  支持中文、链接、文件名。回车即搜" autocomplete="off">
+        <button class="primary" id="btnSearch">搜索</button>
+      </div>
+      <div class="filters" style="width:100%">
+        <div class="combo" id="fChat" data-all="全部会话"></div>
+        <div class="combo" id="fSender" data-all="全部发言人"></div>
+        <select id="fKind"><option value="">全部类型</option></select>
+        <select id="fTopic"><option value="">全部分类</option></select>
+        <div class="sep"></div>
+        <select id="fRange">
+          <option value="">全部时间</option>
+          <option value="0">今天</option>
+          <option value="7">近 7 天</option>
+          <option value="30">近 30 天</option>
+          <option value="365">近一年</option>
+        </select>
+        <label style="display:flex;gap:5px;align-items:center;color:var(--ink3);font-size:12px">
+          <input type="checkbox" id="fNoise"> 含系统消息
+        </label>
+        <div class="sum" id="msgSum"></div>
+      </div>
+    </div>
+    <div class="scroll" id="list"></div>
+  </section>
+
+</div>
+
+<footer>
+  <span id="footerInfo">就绪</span>
+  <span id="live" class="live">实时 · 连接中…</span>
+  <span style="margin-left:auto"></span>
+  <button id="btnCsv">导出 CSV</button>
+  <button id="btnMd">导出 Markdown</button>
+  <button id="btnQuit" title="关闭本地服务并退出">退出</button>
+</footer>
+
+<!-- AI 对话：能读资料库，只读不写。改不改、加不加日程仍由用户点 -->
+<div id="chat">
+  <div class="cbox" role="dialog" aria-modal="true" aria-label="AI 对话">
+    <div class="cmain">
+      <aside id="chatHist">
+        <div class="hhead">历史对话<span class="sp"></span><button class="hdel" id="chatHistNew" style="opacity:1;position:static;margin:0" title="新对话">＋</button></div>
+        <div class="hlist" id="chatHistList"></div>
+      </aside>
+      <div id="chatRight">
+    <header>
+      <b id="chatTitle">新对话</b>
+      <span class="m" id="chatMeta"></span>
+      <span class="sp"></span>
+      <button id="chatNew" title="开一个新对话">新对话</button>
+      <button class="x" id="chatClose" title="关闭（Esc）">✕</button>
+    </header>
+    <div id="chatBody"></div>
+    <div class="cfoot">
+      <textarea id="chatInput" rows="1"
+        placeholder="问点什么…比如「资料库里有哪些助学金文件」"></textarea>
+      <span class="tip">Enter 发送</span>
+      <button id="chatSend" class="primary">发送</button>
+    </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- 自动化的单次结果：看一眼就走，没有上下文可接 -->
+<div id="runView">
+  <div class="box" role="dialog" aria-modal="true" aria-label="运行结果">
+    <header><b id="runTitle">运行结果</b><span class="m" id="runMeta"></span>
+      <button class="x" id="runClose" title="关闭（Esc）">✕</button></header>
+    <div class="rbody" id="runBody"></div>
+  </div>
+</div>
+
+<!-- 新建日程：只填四件事——做什么、哪天、几点、在哪。其余默认值都替你填好了 -->
+<div id="evForm" class="evmodal">
+  <div class="box" role="dialog" aria-modal="true" aria-label="日程">
+    <div class="hd">
+      <b id="evTitle">新建日程</b>
+      <button class="x" id="evClose" title="关闭（Esc）">✕</button>
+    </div>
+    <div class="bd">
+      <div class="row">
+        <label for="evName">做什么</label>
+        <input type="text" id="evName" placeholder="例：课题组例会、高数补课、交材料" autocomplete="off">
+      </div>
+      <div class="two">
+        <div class="row">
+          <label for="evKind">类型</label>
+          <select id="evKind">
+            <option value="other">日程</option>
+            <option value="class">上课</option>
+            <option value="exam">考试</option>
+            <option value="meeting">会议</option>
+            <option value="activity">活动</option>
+            <option value="deadline">截止</option>
+          </select>
+        </div>
+        <div class="row">
+          <label for="evPlace">地点（可不填）</label>
+          <input type="text" id="evPlace" placeholder="例：教三201" autocomplete="off">
+        </div>
+      </div>
+      <div class="two">
+        <div class="row">
+          <label for="evDate">日期</label>
+          <input type="date" id="evDate">
+        </div>
+        <div class="row">
+          <label for="evStart">开始（留空 = 全天）</label>
+          <input type="time" id="evStart">
+        </div>
+      </div>
+      <div class="two">
+        <div class="row">
+          <label for="evEnd">结束（可不填）</label>
+          <input type="time" id="evEnd">
+        </div>
+        <label class="chk"><input type="checkbox" id="evRepeat">每周重复</label>
+      </div>
+      <div class="hint" id="evHint" style="font-size:12px;color:var(--ink3);margin:0"></div>
+      <div class="err" id="evErr"></div>
+    </div>
+    <div class="ft">
+      <span class="sp"></span>
+      <button id="evCancel">取消</button>
+      <button class="primary" id="evSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 导入课程表：选图 → 识别 → 确认写入 -->
+<div id="impForm" class="evmodal">
+  <div class="box" role="dialog" aria-modal="true" aria-label="导入课程表">
+    <div class="hd">
+      <b>导入课程表</b>
+      <button class="x" id="impClose" title="关闭（Esc）">✕</button>
+    </div>
+    <div class="bd">
+      <div class="row">
+        <label>课表图片</label>
+        <div class="thumb" id="impThumb"></div>
+      </div>
+      <div class="row">
+        <label for="impTerm">第一周的周一是（图上的「第 N 周」按它落到具体日期）</label>
+        <input type="date" id="impTerm">
+      </div>
+      <div class="err" id="impErr"></div>
+      <div class="res" id="impRes"></div>
+    </div>
+    <div class="ft">
+      <span class="sp"></span>
+      <button id="impCancel">取消</button>
+      <button id="impParse">识别</button>
+      <button class="primary" id="impApply" disabled>写入日程</button>
+    </div>
+  </div>
+</div>
+
+<!-- 日程右键菜单：右键一条日程时弹出 -->
+<div id="evMenu" class="evmenu" hidden></div>
+
+<!-- 日程来源管理：勾选哪些群参与日程抽取 -->
+<div id="srcForm" class="evmodal">
+  <div class="box" role="dialog" aria-modal="true" aria-label="日程来源">
+    <div class="hd">
+      <b>日程来源</b>
+      <button class="x" id="srcClose" title="关闭（Esc）">✕</button>
+    </div>
+    <div class="bd">
+      <div class="hint" style="font-size:12px;color:var(--ink3);margin:0">
+        取消勾选的群不再抽取日程和待办（广告、通知轰炸群之类）。改完会重新整理一遍。
+      </div>
+      <div class="res" id="srcList"></div>
+    </div>
+    <div class="ft">
+      <span class="sp"></span>
+      <button id="srcCancel">取消</button>
+      <button class="primary" id="srcSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 消息上下文：整屏 -->
+<div id="ctxView">
+  <header>
+    <button class="back" id="btnCtxBack">← 返回</button>
+    <strong style="font-size:13px">消息上下文</strong>
+    <span class="hint" id="ctxMeta" style="padding:0"></span>
+  </header>
+  <div class="ctxscroll"><div class="inner ctx" id="ctx"></div></div>
+</div>
+
+<div id="viewer">
+  <div class="vbox">
+    <div class="vhead">
+      <span class="nm" id="vName"></span>
+      <span class="vmeta" id="vMeta"></span>
+      <button id="vDl" title="另存到下载目录">下载</button>
+      <button id="vReveal" title="在资源管理器里定位这个文件">所在文件夹</button>
+      <button id="vLaunch" title="用电脑上装好的程序打开">系统程序</button>
+      <button id="vClose" title="关闭（Esc）">✕</button>
+    </div>
+    <div class="vbody" id="vBody"></div>
+  </div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+// 桌面版启动时由服务端注入一次性令牌；命令行 serve 模式下为空字符串，不做校验。
+const TOKEN = "__QUNYU_TOKEN__";
+const KINDS = {text:'文字',image:'图片',video:'视频',voice:'语音',file:'文件',link:'链接',system:'系统',recall:'撤回',emoji:'表情',redpacket:'红包'};
+let TOPICS = {};   // key → 中文名，来自 /api/filters
+let state = {rows:[], activeId:null, total:0};
+let VIEW = 'schedule';
+
+function esc(s){
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function hl(text, q){
+  const safe = esc(text);
+  if(!q) return safe;
+  const needle = esc(q);
+  const rx = new RegExp(needle.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'), 'gi');
+  return safe.replace(rx, m => `<mark>${m}</mark>`);
+}
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove('on'), 1800);
+}
+async function api(path, opts){
+  opts = opts || {};
+  opts.headers = Object.assign({'X-Qunyu-Token': TOKEN}, opts.headers || {});
+  const r = await fetch(path, opts);
+  if(!r.ok) throw new Error(await r.text());
+  return r.json();
+}
+// 预览解析偶尔会卡住（超大文档、被杀软锁住），加个上限，别让界面停在"正在读取"
+function apiTimeout(path, ms){
+  return Promise.race([
+    api(path),
+    new Promise((_, rej) => setTimeout(() => rej(new Error('读取超时，请用系统程序打开')), ms || 20000)),
+  ]);
+}
+
+function params(){
+  const p = new URLSearchParams();
+  const q = $('#q').value.trim();
+  if(q) p.set('q', q);
+  if($('#fChat').value) p.set('chat', $('#fChat').value);
+  if($('#fSender').value) p.set('sender', $('#fSender').value);
+  if($('#fKind').value) p.set('kind', $('#fKind').value);
+  if($('#fTopic').value) p.set('topic', $('#fTopic').value);
+  if($('#fNoise').checked) p.set('noise','1');
+  const d = $('#fRange').value;
+  if(d){
+    const start = new Date(); start.setDate(start.getDate() - Number(d)); start.setHours(0,0,0,0);
+    p.set('start', Math.floor(start.getTime()/1000));
+  }
+  return p;
+}
+
+async function loadStats(){
+  try{
+    const d = await api('/api/stats');
+    const s = d.stats;
+    $('#dot').className = 'dot' + (s.messages ? '' : ' off');
+    $('#stats').innerHTML = [
+      ['消息', s.messages.toLocaleString()],
+      ['群', s.chats],
+      ['发言人', s.participants],
+      ['疑似重复', s.suspected_dup],
+      ['噪音', s.noise],
+    ].map(([k,v]) => `<span class="chip">${k} <b>${v}</b></span>`).join('');
+    setTodoBadge(s.todos_open ?? 0);
+    const en = d.enrich || {};
+    if(en.pending) $('#footerInfo').textContent = `整理中… 还剩 ${en.pending.toLocaleString()} 条`;
+    const last = d.service && d.service.last_run;
+    $('#footerInfo').textContent = last
+      ? `上次同步 ${new Date(last*1000).toLocaleTimeString()}  ·  本地库 ${(s.db_bytes/1048576).toFixed(1)} MB`
+      : '尚未同步';
+  }catch(e){ console.error(e); }
+}
+function setTodoBadge(n){
+  const el = $('#todoN');
+  el.textContent = n ? String(n) : '';
+  el.classList.toggle('zero', !n);
+}
+
+// ── 可检索下拉（会话 / 发言人）────────────────────────
+// 私聊放开后选项上百个，原生 select 要拖着滚动条找。改成输入即筛：
+// 打字过滤、↑↓ 选、回车确认、Esc 或点别处收起。
+// 对外只暴露 .value 读写和 setItems()，所以 search()/loadFilters() 里的读法不用改；
+// 用户选中后在容器上派发 change，和原生 select 的事件走同一条路。
+function makeCombo(el, allLabel){
+  el.innerHTML =
+    `<input class="cinput" type="text" placeholder="${esc(allLabel)}" autocomplete="off" spellcheck="false">` +
+    `<div class="clist"></div>`;
+  const input = el.querySelector('.cinput');
+  const list = el.querySelector('.clist');
+  let items = [];          // [{value,label,n}]
+  let value = '';
+  let rows = [];           // 当前画出来的行（含置顶的"全部"）
+  let cur = -1;            // 键盘高亮的行号，-1 = 不高亮
+  let query = '';          // 输入框里正在过滤的词（打开时清空，只认用户现打的）
+
+  const labelOf = v => {
+    const it = items.find(i => String(i.value) === String(v));
+    return it ? it.label : '';
+  };
+
+  // 用属性代理把 .value 接到内部状态上，调用方仍然按 select 的方式读写
+  Object.defineProperty(el, 'value', {
+    configurable: true,
+    get(){ return value; },
+    set(v){
+      value = (v == null) ? '' : String(v);
+      input.value = labelOf(value);
+    }
+  });
+
+  // prev 省略 = 保住当前选中；给了就用它（不在列表里则退回"全部"）
+  el.setItems = (next, prev) => {
+    items = (next || []).map(i => ({
+      value: String(i.value), label: i.label || String(i.value), n: i.n
+    }));
+    const p = (prev === undefined) ? value : prev;
+    value = (p && items.some(i => i.value === String(p))) ? String(p) : '';
+    input.value = labelOf(value);
+    query = ''; cur = -1;
+    paint();
+  };
+
+  function paint(){
+    const q = query.trim().toLowerCase();
+    const hit = q
+      ? items.filter(i => (i.label + ' ' + i.value).toLowerCase().includes(q))
+      : items;
+    // "全部X" 置顶：不管筛到没有，都留一个一键清掉筛选的出口
+    rows = [{value: '', label: allLabel, n: null}].concat(hit);
+    if(cur >= rows.length) cur = rows.length - 1;
+    list.innerHTML = rows.map((r, i) => `
+      <div class="copt${String(r.value) === value ? ' sel' : ''}${i === cur ? ' cur' : ''}" data-i="${i}">
+        <span class="t">${esc(r.label)}</span>
+        ${r.n != null ? `<span class="n">（${r.n}）</span>` : ''}
+      </div>`).join('') +
+      (q && !hit.length ? `<div class="cempty">没找到「${esc(query.trim())}」</div>` : '');
+  }
+
+  function isOpen(){ return el.classList.contains('open'); }
+  function openList(){
+    el.classList.add('open');
+    query = ''; cur = -1;
+    paint();
+  }
+  function closeList(){
+    el.classList.remove('open');
+    cur = -1;
+    input.value = labelOf(value);   // 没选就还原，别把打的字留成筛选条件
+  }
+
+  function pick(i){
+    const r = rows[i];
+    if(!r) return;
+    value = String(r.value);
+    input.value = labelOf(value);
+    closeList();
+    el.dispatchEvent(new Event('change'));
+  }
+
+  input.addEventListener('focus', openList);
+  input.addEventListener('click', () => { if(!isOpen()) openList(); });
+  input.addEventListener('input', () => {
+    query = input.value;
+    cur = -1;
+    if(!isOpen()) el.classList.add('open');
+    paint();
+  });
+  // 点外面收起：行上的 mousedown 会 preventDefault，所以这里只可能是真点到外面
+  input.addEventListener('blur', closeList);
+
+  input.addEventListener('keydown', e => {
+    if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){
+      e.preventDefault();
+      if(!isOpen()){ openList(); return; }
+      const n = rows.length;
+      if(!n) return;
+      if(e.key === 'ArrowDown'){
+        // 有过滤词时，第一次 ↓ 直接落到第一条匹配上，
+        // 别停在置顶的「全部」——那等于把刚搜出来的筛掉
+        cur = (cur === -1 && query.trim() && n > 1) ? 1 : (cur + 1) % n;
+      }else{
+        cur = (cur <= 0) ? n - 1 : cur - 1;
+      }
+      paint();
+      const node = list.querySelector('.copt.cur');
+      if(node) node.scrollIntoView({block:'nearest'});
+    }else if(e.key === 'Enter'){
+      e.preventDefault();
+      if(!isOpen()){ openList(); return; }
+      // 没动方向键时：有过滤词就选第一条匹配，没词才是「全部」
+      pick(cur >= 0 ? cur : ((query.trim() && rows.length > 1) ? 1 : 0));
+    }else if(e.key === 'Escape'){
+      if(isOpen()){
+        e.stopPropagation();          // 别让全局 Esc 再去关别的面板
+        closeList();
+      }
+    }
+  });
+
+  // mousedown 早于 blur：在这里 preventDefault 就不会丢焦点，
+  // 点行也就不会被"先收起列表"打断。
+  list.addEventListener('mousedown', e => {
+    const row = e.target.closest('.copt');
+    if(!row) return;
+    e.preventDefault();
+    pick(Number(row.dataset.i));
+  });
+
+  paint();
+}
+
+makeCombo($('#fChat'), '全部会话');
+makeCombo($('#fSender'), '全部发言人');
+
+async function loadFilters(keepSender){
+  const chat = $('#fChat').value;
+  const f = await api('/api/filters' + (chat ? '?chat=' + encodeURIComponent(chat) : ''));
+  // 私聊（type=direct）在列表里标出来，和群区分开
+  const chatLabel = c => (c.type && c.type !== 'group' ? '私聊 · ' : '') + (c.name || c.chat_key);
+  // 会话/发言人走可检索下拉。联动后原来选中的人可能不在这个群里了，这种情况退回"全部发言人"。
+  // keepSender === true 表示"保住当前选中"（实时刷新后用），'' 表示清掉。
+  const keepPrev = keepSender === true ? $('#fSender').value : keepSender;
+  $('#fSender').setItems(
+    (f.senders || []).map(s => ({value: s.key, label: s.name || s.key, n: s.n})),
+    keepPrev);
+  $('#fChat').setItems(
+    (f.chats || []).map(c => ({value: c.chat_key, label: chatLabel(c), n: c.n})),
+    $('#fChat').value);
+  TOPICS = {};
+  (f.topics||[]).forEach(t => TOPICS[t.topic] = t.label);
+  const prevTopic = $('#fTopic').value;
+  $('#fTopic').innerHTML = '<option value="">全部分类</option>' +
+    (f.topics||[]).map(t => `<option value="${t.topic}">${esc(t.label||t.topic)}（${t.n}）</option>`).join('');
+  if(prevTopic && (f.topics||[]).some(t => t.topic === prevTopic)) $('#fTopic').value = prevTopic;
+  const prevKind = $('#fKind').value;
+  $('#fKind').innerHTML = '<option value="">全部类型</option>' +
+    f.kinds.map(k => `<option value="${k.kind}">${KINDS[k.kind]||k.kind}（${k.n}）</option>`).join('');
+  if(prevKind && f.kinds.some(k => k.kind === prevKind)) $('#fKind').value = prevKind;
+  // 待办、资料库的"群"下拉复用同一份群列表
+  ['#todoChat','#fileChat'].forEach(sel => {
+    const el = $(sel), prev = el.value;
+    el.innerHTML = '<option value="">全部群</option>' +
+      f.chats.map(c => `<option value="${esc(c.chat_key)}">${esc(chatLabel(c))}（${c.n}）</option>`).join('');
+    if(prev && f.chats.some(c => c.chat_key === prev)) el.value = prev;
+  });
+}
+
+// ── 视图切换：四个功能都是整屏，一次只显示一个 ──────────
+const VIEW_NAMES = {schedule:'日程', todos:'待办', agent:'助手', outputs:'产出物', files:'资料库', messages:'消息'};
+
+function setView(name, opts){
+  opts = opts || {};
+  if(!VIEW_NAMES[name]) name = 'schedule';
+  VIEW = name;
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.view === name));
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + name));
+  if(location.hash !== '#' + name) history.replaceState(null, '', '#' + name);
+  if(name === 'schedule'){ refreshSchedule(); loadRemind(); }
+  else if(name === 'todos') loadTodos();
+  else if(name === 'agent') loadAgent();
+  else if(name === 'outputs') loadOutputs();
+  else if(name === 'files') loadFiles();
+  else if(name === 'messages' && !state.rows.length) search();
+  if(name === 'messages' && opts.focus !== false){
+    setTimeout(() => { const q = $('#q'); q.focus(); q.select(); }, 30);
+  }
+}
+$('#tabs').addEventListener('click', e => {
+  const b = e.target.closest('.tab');
+  if(b) setView(b.dataset.view);
+});
+
+// ── 日程：周课表 + 列表 ─────────────────────────────
+const WD = ['周日','周一','周二','周三','周四','周五','周六'];
+const WD_ORDER = [1,2,3,4,5,6,0];          // 一周从周一排到周日
+const pad2 = n => String(n).padStart(2, '0');
+const clockOf = ts => { const d = new Date(ts * 1000); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); };
+const dayKeyOf = ts => {
+  const d = new Date(ts * 1000);
+  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+};
+const minOf = ts => { const d = new Date(ts * 1000); return d.getHours() * 60 + d.getMinutes(); };
+const mondayOf = ts => {
+  const d = new Date(ts * 1000);
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));   // 周日=0，退到本周一
+  return Math.floor(d.getTime() / 1000);
+};
+const nowSec = () => Math.floor(Date.now() / 1000);
+const today0 = () => {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  return Math.floor(d.getTime() / 1000);
+};
+
+let SCH = {rows:[], today0:0, counts:{}};
+let SCH_MODE = 'grid';
+let WEEK_START = 0;                 // 当前这一周的周一 00:00
+// 正在改哪条日程（0 = 新建）。右键「修改」时设上，保存时走 update 接口。
+let EV_EDIT_ID = 0;
+let SCH_META = {periods:[], term_start:0, week_no:0, now:0};
+let REMIND = {available:false, enabled:false, lead:1800, next:null};
+
+// 纵向：每节课固定高度，课间只留一条窄缝。真按分钟铺的话，
+// 中午 11:40–14:00 会拉出一大块空白，一屏就看不到下午的课了。
+const ROW_H = 62, GAP_H = 13;
+const HUES = [210, 265, 190, 150, 40, 330, 15];
+
+// 群消息抽出来的标题常常是半句话（"军训动员大会通知:各班,2026级…"）。
+// 格子里放不下，就在第一个标点处断开，完整内容留在悬停提示里。
+function shortTitle(text, n = 16){
+  const t = String(text || '').replace(/\s+/g, ' ').trim();
+  const cut = t.search(/[，。；,;：:!?！？]/);
+  const head = cut > 3 ? t.slice(0, cut) : t;
+  return head.length > n ? head.slice(0, n) + '…' : head;
+}
+
+// 同一门课每次都用同一个颜色，扫一眼就能认出"这是那门课"
+function hueOf(text){
+  let h = 0;
+  for(const ch of String(text || '')) h = (h * 131 + ch.codePointAt(0)) % 9973;
+  return HUES[h % HUES.length];
+}
+
+function refreshSchedule(){
+  return SCH_MODE === 'grid' ? loadWeek() : loadSchedule();
+}function renderCurrent(){
+  return SCH_MODE === 'grid' ? renderTimetable() : renderSchedule();
+}
+
+// ── 手工加日程 ──────────────────────────────────────
+const ymdOf = ts => {
+  const d = new Date(ts * 1000);
+  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+};
+const hhmmOf = m => pad2(Math.floor(m / 60) % 24) + ':' + pad2(m % 60);
+
+// yAt 的逆运算：点在哪一行，就落在那节课的对应时刻。
+// 点课表空白处新建时用它，比让用户手填时间快得多。
+function minAt(axis, y){
+  const segs = axis.segs;
+  if(!segs.length) return 0;
+  for(const s of segs){
+    if(y <= s.y + s.h) return Math.round(s.from + (y - s.y) / s.h * (s.to - s.from));
+  }
+  return segs[segs.length - 1].to;
+}
+
+function openEventForm(pre){
+  pre = pre || {};
+  EV_EDIT_ID = pre.edit ? Number(pre.edit) : 0;
+  $('#evTitle').textContent = EV_EDIT_ID ? '修改日程' : '新建日程';
+  $('#evName').value = pre.title || '';
+  $('#evKind').value = pre.kind || 'other';
+  $('#evPlace').value = pre.place || '';
+  $('#evDate').value = pre.date || ymdOf(nowSec());
+  $('#evStart').value = pre.time || '';
+  $('#evEnd').value = pre.end || '';
+  $('#evRepeat').checked = !!pre.repeat;
+  $('#evErr').textContent = '';
+  $('#evSave').textContent = EV_EDIT_ID ? '保存修改' : '保存';
+  // 每周重复的会整段一起改，不说清楚用户会以为只改了点开的那一周
+  $('#evHint').textContent = pre.repeat
+    ? '每周重复：改了会整段（每一周）一起变。'
+    : '';
+  $('#evForm').classList.add('on');
+  setTimeout(() => $('#evName').focus(), 20);
+}
+
+function closeEventForm(){
+  $('#evForm').classList.remove('on');
+  EV_EDIT_ID = 0;
+}
+
+async function saveEvent(){
+  const title = $('#evName').value.trim();
+  const date = $('#evDate').value;
+  if(!title){ $('#evErr').textContent = '先写一句「做什么」'; $('#evName').focus(); return; }
+  if(!date){ $('#evErr').textContent = '选一个日期'; $('#evDate').focus(); return; }
+  const body = {
+    title, date,
+    kind: $('#evKind').value,
+    place: $('#evPlace').value.trim(),
+    time: $('#evStart').value,
+    end: $('#evEnd').value,
+    repeat: $('#evRepeat').checked,
+  };
+  const btn = $('#evSave');
+  btn.disabled = true; btn.textContent = '保存中…';
+  try{
+    const editing = EV_EDIT_ID;
+    if(editing) body.event_id = editing;
+    const r = await api(editing ? '/api/schedule/update' : '/api/schedule',
+      {method: 'POST',
+       headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+    if(!r.ok){ $('#evErr').textContent = r.detail || '保存失败'; return; }
+    closeEventForm();
+    toast(editing ? '已改好' : '已加入日程');
+    // 新加的那天未必在当前这一周，不跳过去用户会以为没保存上
+    const ws = mondayOf(new Date(date + 'T00:00:00').getTime() / 1000);
+    if(SCH_MODE === 'grid' && ws !== WEEK_START){
+      WEEK_START = ws;
+      loadWeek();
+    }else{
+      refreshSchedule();
+    }
+  }catch(e){
+    $('#evErr').textContent = '保存失败：' + e.message;
+  }finally{
+    btn.disabled = false;
+    btn.textContent = EV_EDIT_ID ? '保存修改' : '保存';
+  }
+}
+
+// ── 导入课程表：选图 → AI 识别 → 确认后逐周写进日程 ──
+const IMP = {img: '', data: [], applying: false};
+
+function openImport(file){
+  if(!file) return;
+  if(file.size > 10 * 1024 * 1024){
+    toast('图片太大（超过 10MB），请改用截图或压缩后再试');
+    return;
+  }
+  const fr = new FileReader();
+  fr.onload = () => {
+    IMP.img = String(fr.result || '');
+    IMP.data = [];
+    $('#impThumb').innerHTML = `<img src="${IMP.img}" alt="课表图片">`;
+    // 第一周周一：优先用库里已有的学期起点，没有就默认本周一
+    const anchor = SCH_META.term_start ? mondayOf(SCH_META.term_start) : mondayOf(nowSec());
+    $('#impTerm').value = ymdOf(anchor);
+    $('#impRes').innerHTML = '<div class="hint" style="margin:0">点「识别」读出图里的课。</div>';
+    $('#impApply').disabled = true;
+    $('#impErr').textContent = '';
+    $('#impForm').classList.add('on');
+  };
+  fr.readAsDataURL(file);
+}
+
+function closeImport(){
+  $('#impForm').classList.remove('on');
+  $('#impFile').value = '';      // 清掉，连选同一个文件也能再次触发 change
+}
+
+// [1,2,3,7,8] → "1–3、7–8"，给识别结果里那一行做周数摘要
+function wkSummary(weeks){
+  if(!weeks || !weeks.length) return '1–16 周';
+  const s = [...weeks].sort((a, b) => a - b);
+  const parts = [];
+  for(let i = 0; i < s.length;){
+    let j = i;
+    while(j + 1 < s.length && s[j + 1] === s[j] + 1) j++;
+    parts.push(i === j ? `${s[i]}` : `${s[i]}–${s[j]}`);
+    i = j + 1;
+  }
+  return parts.join('、') + ' 周';
+}
+
+async function parseImport(){
+  if(!IMP.img) return;
+  const btn = $('#impParse');
+  btn.disabled = true; btn.textContent = '识别中…';
+  $('#impErr').textContent = '';
+  try{
+    const r = await api('/api/schedule/import-parse', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({image: IMP.img}),
+    });
+    if(!r.ok){ $('#impErr').textContent = r.detail || '识别失败'; return; }
+    IMP.data = r.courses || [];
+    if(!IMP.data.length){ $('#impErr').textContent = '没认出课程，换张更清楚的图'; return; }
+    const DAY = ['', '周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+    $('#impRes').innerHTML =
+      `<div class="hint" style="margin:0">认出 ${IMP.data.length} 个上课时段：</div>` +
+      IMP.data.map(c => {
+        const t = c.start
+          ? `${c.start}–${c.end || ''}`
+          : (c.periods && c.periods.length ? `第${c.periods[0]}–${c.periods[c.periods.length - 1]}节` : '时间?');
+        return `<div class="imp-row"><span class="t">${esc(c.title)}</span>` +
+          `<span>${DAY[c.day] || '?'} ${esc(t)}</span>` +
+          `<span>${esc(c.place || '')}</span>` +
+          `<span class="w">${esc(wkSummary(c.weeks))}</span></div>`;
+      }).join('') +
+      '<div class="hint" style="margin:0">确认无误后点「写入日程」。想改就重新识别。</div>';
+    $('#impApply').disabled = false;
+  }catch(e){
+    $('#impErr').textContent = '识别失败：' + e.message;
+  }finally{
+    btn.disabled = false; btn.textContent = '识别';
+  }
+}
+
+async function applyImport(){
+  if(!IMP.data.length || IMP.applying) return;
+  const term = $('#impTerm').value;
+  if(!term){
+    $('#impErr').textContent = '先选「第一周的周一」是哪天';
+    $('#impTerm').focus();
+    return;
+  }
+  IMP.applying = true;
+  const btn = $('#impApply');
+  btn.disabled = true; btn.textContent = '写入中…';
+  try{
+    const r = await api('/api/schedule/import-apply', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({courses: IMP.data, term_start: term}),
+    });
+    if(!r.ok){ $('#impErr').textContent = r.detail || '写入失败'; return; }
+    closeImport();
+    const warns = (r.warnings || []).length;
+    toast(`已导入 ${r.created} 个上课时段` +
+      (warns ? `，${warns} 个没认出时间的已跳过` : ''));
+    WEEK_START = mondayOf(nowSec());
+    if(SCH_MODE === 'grid') loadWeek(); else refreshSchedule();
+  }catch(e){
+    $('#impErr').textContent = '写入失败：' + e.message;
+  }finally{
+    IMP.applying = false;
+    btn.disabled = false; btn.textContent = '写入日程';
+  }
+}
+
+// 删除做两段式：第一次点变红「确认」，再点一次才真删。
+// 不用 window.confirm——内嵌 WebView 里那个框经常被拦掉，点了没反应。
+function armDelete(btn, run){
+  if(btn.dataset.armed){
+    delete btn.dataset.armed;
+    run();
+    return;
+  }
+  // 别处已经上膛的先收回，免得屏幕上一排红按钮分不清哪个在等你确认
+  document.querySelectorAll('.del.armed').forEach(b => {
+    delete b.dataset.armed;
+    b.classList.remove('armed');
+    b.textContent = b.dataset.label || '删';
+  });
+  btn.dataset.label = btn.textContent;
+  btn.dataset.armed = '1';
+  btn.classList.add('armed');
+  // 课表块里那个 ✕ 只有 16px，换成「确认」会把块撑歪，只变色
+  if(btn.dataset.label.trim() !== '✕') btn.textContent = '确认';
+  // 点别处就取消，不用盯着秒数
+  const off = ev => {
+    if(btn.contains(ev.target)) return;
+    document.removeEventListener('click', off, true);
+    if(!btn.dataset.armed) return;
+    delete btn.dataset.armed;
+    btn.classList.remove('armed');
+    btn.textContent = btn.dataset.label || '删';
+  };
+  setTimeout(() => document.addEventListener('click', off, true), 0);
+}
+
+async function deleteEvent(eid, label){
+  try{
+    const r = await api('/api/schedule/delete', {method: 'POST',
+      headers: {'Content-Type': 'application/json'}, body: JSON.stringify({event_id: eid})});
+    if(!r.ok){ toast(r.detail || '删不了'); return; }
+    toast(`已删除${label ? '：' + label : ''}`);
+    refreshSchedule();
+  }catch(e){ toast('删除失败：' + e.message); }
+}
+
+// ── 日程右键菜单 ────────────────────────────────────
+// 右键一条日程 → 改细节（时间、标题、地点）。课表块和列表行都挂这个。
+function findSchEvent(eid){
+  return (SCH.rows || []).find(r => r.event_id === eid) || null;
+}
+
+function hideEvMenu(){
+  const m = $('#evMenu');
+  if(m) m.hidden = true;
+}
+
+function showEvMenu(x, y, items){
+  const m = $('#evMenu');
+  m.innerHTML = items.map((it, i) => it.sep
+    ? '<hr class="sep">'
+    : `<button data-i="${i}"${it.disabled ? ' disabled title="' + esc(it.note || '') + '"' : ''}${
+        it.danger ? ' class="danger"' : ''}>${esc(it.label)}</button>`
+  ).join('');
+  m.hidden = false;
+  // 贴边时挪进视口，别让菜单跑出屏幕外点不着
+  const r = m.getBoundingClientRect();
+  const left = Math.min(x, window.innerWidth - r.width - 8);
+  const top = Math.min(y, window.innerHeight - r.height - 8);
+  m.style.left = Math.max(4, left) + 'px';
+  m.style.top = Math.max(4, top) + 'px';
+  m.querySelectorAll('button[data-i]').forEach(b => {
+    b.addEventListener('click', () => {
+      hideEvMenu();
+      const it = items[Number(b.dataset.i)];
+      if(it && it.run) it.run();
+    });
+  });
+}
+
+function openEditEvent(eid){
+  const e = findSchEvent(eid);
+  if(!e){ toast('找不到这条日程'); return; }
+  if(!e.event_id){ toast('这条是待办截止，到「待办」里改'); return; }
+  // 每周重复的行是展开出来的某一周，编辑要写回系列锚点日期
+  const base = e.base_start_at || e.start_at;
+  openEventForm({
+    edit: e.event_id,
+    title: e.title,
+    kind: e.kind,
+    place: e.place || '',
+    date: ymdOf(base),
+    time: e.all_day ? '' : clockOf(base),
+    end: (e.end_at && !e.all_day) ? clockOf(e.end_at) : '',
+    repeat: e.repeat === 'weekly',
+  });
+}
+
+function evMenuItems(eid, mid){
+  const e = eid ? findSchEvent(eid) : null;
+  const items = [];
+  if(e && e.event_id){
+    items.push({label: '修改时间等细节', run: () => openEditEvent(eid)});
+    items.push({label: '删除这条', danger: true, run: () => {
+      // 右键误触比工具栏按钮更容易，所以这里做两段确认
+      if(window.__evDelArmId === eid && Date.now() - (window.__evDelArm || 0) < 4000){
+        window.__evDelArm = 0; window.__evDelArmId = 0;
+        deleteEvent(eid, (e.title || '').slice(0, 20));
+        return;
+      }
+      window.__evDelArm = Date.now();
+      window.__evDelArmId = eid;
+      toast('再点一次「删除」才真删');
+    }});
+  }else if(e){
+    items.push({label: '这是待办截止，改不了', disabled: true,
+      note: '到「待办」里改这条的截止时间'});
+  }else{
+    items.push({label: '没有可改的细节', disabled: true});
+  }
+  if(mid){
+    items.push({sep: true});
+    items.push({label: '查看原消息', run: () => openContext(mid)});
+  }
+  return items;
+}
+
+// 右键菜单：列表行 / 课表块 / 全天带 都走这里
+function bindEvContext(el){
+  el.addEventListener('contextmenu', ev => {
+    ev.preventDefault();
+    ev.stopPropagation();
+    const eid = Number(el.dataset.eid || 0) || 0;
+    const mid = Number(el.dataset.mid || 0) || 0;
+    showEvMenu(ev.clientX, ev.clientY, evMenuItems(eid, mid));
+  });
+}
+
+// 点别处 / Esc / 滚动都收起菜单
+document.addEventListener('click', e => {
+  if(!e.target.closest || !e.target.closest('#evMenu')) hideEvMenu();
+}, true);
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape') hideEvMenu();
+}, true);
+window.addEventListener('scroll', hideEvMenu, true);
+
+// ── 日程来源管理：勾选哪些群参与日程抽取 ─────────────
+let SRC = {sources: [], muted: []};   // 各来源群 + 当前屏蔽列表
+
+async function openSources(){
+  try{
+    const d = await api('/api/schedule/sources');
+    SRC = {sources: d.sources || [], muted: d.muted || []};
+    renderSources();
+    $('#srcForm').classList.add('on');
+  }catch(e){
+    toast('读取来源失败：' + e.message);
+  }
+}
+
+function renderSources(){
+  const muted = new Set(SRC.muted);
+  const rows = SRC.sources.map(s => {
+    const off = muted.has(s.chat_name);
+    const mine = s.chat_name === '我添加的';
+    return `<label class="src-row${off ? ' off' : ''}">
+      <input type="checkbox" data-name="${esc(s.chat_name)}"${off ? '' : ' checked'}
+        ${mine ? ' disabled' : ''}>
+      <span class="nm">${esc(s.chat_name)}</span>
+      <span class="ct">${esc(s.chat_type === 'group' ? '群' : '私聊')} · ${s.n} 条</span>
+      ${mine ? '<span class="tag">自己加的</span>' : ''}
+    </label>`;
+  }).join('');
+  $('#srcList').innerHTML = rows || '<div class="hint" style="margin:0">还没有任何日程来源。</div>';
+  // 点整行都能切换勾选，别只让点那个小方框
+  $('#srcList').querySelectorAll('.src-row').forEach(row => {
+    row.addEventListener('click', e => {
+      if(e.target.tagName === 'INPUT') return;   // 点方框走默认，别重复切换
+      const cb = row.querySelector('input');
+      if(cb && !cb.disabled){ cb.checked = !cb.checked; row.classList.toggle('off', !cb.checked); }
+    });
+  });
+}
+
+function closeSources(){
+  $('#srcForm').classList.remove('on');
+}
+
+async function saveSources(){
+  const muted = [];
+  $('#srcList').querySelectorAll('input[data-name]').forEach(cb => {
+    if(!cb.checked) muted.push(cb.dataset.name);
+  });
+  const btn = $('#srcSave');
+  btn.disabled = true; btn.textContent = '保存中…';
+  try{
+    const r = await api('/api/schedule/sources', {method: 'POST',
+      headers: {'Content-Type': 'application/json'}, body: JSON.stringify({muted})});
+    if(!r.ok){ toast(r.detail || '保存失败'); return; }
+    closeSources();
+    toast(muted.length ? `已屏蔽 ${muted.length} 个来源，正在重新整理…` : '已取消全部屏蔽，正在重新整理…');
+    refreshSchedule();
+  }catch(e){
+    toast('保存失败：' + e.message);
+  }finally{
+    btn.disabled = false; btn.textContent = '保存';
+  }
+}
+
+// 这一周有哪些天要显示；返回 {first, cur, n}，first 是第 1 周的周一
+function weekList(){
+  const nowWeek = mondayOf(nowSec());
+  const term = SCH_META.term_start ? mondayOf(SCH_META.term_start) : nowWeek;
+  let cur = Math.round((nowWeek - term) / 604800);
+  let first = term;
+  // 库里日程攒得太久（跨年），周次会变成"第 60 周"，没有意义。
+  // 这时只往前看四周，编号从那里重新起。
+  if(cur > 26){
+    first = nowWeek - 4 * 604800;
+    cur = 4;
+  }
+  return {first, cur, n: Math.min(Math.max(20, cur + 6), 30)};
+}
+
+async function loadWeek(){
+  if(!WEEK_START) WEEK_START = mondayOf(nowSec());
+  const end = WEEK_START + 7 * 86400;
+  try{
+    const d = await api(`/api/schedule?start=${WEEK_START}&end=${end}&limit=600`);
+    SCH = d;
+    SCH_META = {
+      periods: d.periods || [],
+      term_start: d.term_start || 0,
+      week_no: d.week_no || 0,
+      now: d.now || nowSec(),
+    };
+    renderWeeks();
+    renderTimetable();
+  }catch(e){
+    $('#ttWrap').innerHTML = `<div class="empty">${esc(e.message)}</div>`;
+  }
+}
+
+function renderWeeks(){
+  const {first, n} = weekList();
+  const thisWeek = mondayOf(nowSec());
+  let html = '';
+  for(let i = 0; i < n; i++){
+    const ws = first + i * 604800;
+    const d = new Date(ws * 1000), e = new Date((ws + 6 * 86400) * 1000);
+    const on = ws === WEEK_START, isNow = ws === thisWeek;
+    html += `<button class="wk${on ? ' on' : ''}${isNow ? ' now' : ''}" data-ws="${ws}">
+      <span class="n">${d.getMonth()+1}/${d.getDate()}–${e.getMonth()+1}/${e.getDate()}${isNow ? '<i>本周</i>' : ''}</span>
+    </button>`;
+  }
+  const bar = $('#wkBar');
+  bar.innerHTML = html;
+  bar.querySelectorAll('.wk').forEach(b => b.addEventListener('click', () => {
+    const ws = Number(b.dataset.ws);
+    if(ws === WEEK_START) return;
+    WEEK_START = ws;
+    loadWeek();
+  }));
+  // 选中的那周滚到中间。用 scrollLeft 而不是 scrollIntoView：
+  // 后者会连带把整个页面往上顶一下。
+  const on = bar.querySelector('.wk.on');
+  if(on) bar.scrollLeft = Math.max(0, on.offsetLeft - bar.clientWidth / 2 + on.offsetWidth / 2);
+}
+
+// 作息表 → 纵向坐标。seg 的 h 是"这节课画多高"，跟真实分钟数脱钩。
+function buildAxis(periods){
+  const segs = [];
+  let y = 0, prevEnd = null;
+  const toMin = s => {
+    const [h, m] = String(s).split(':').map(Number);
+    return (h || 0) * 60 + (m || 0);
+  };
+  (periods || []).forEach(p => {
+    const s = toMin(p[1]), e = toMin(p[2]);
+    if(!(e > s)) return;
+    if(prevEnd !== null && s > prevEnd){
+      segs.push({from: prevEnd, to: s, y, h: GAP_H});
+      y += GAP_H;
+    }
+    segs.push({from: s, to: e, y, h: ROW_H, n: p[0], s: p[1], e: p[2]});
+    y += ROW_H;
+    prevEnd = e;
+  });
+  return {segs, total: y || 780};
+}
+
+function yAt(axis, m){
+  const segs = axis.segs;
+  if(!segs.length) return 0;
+  if(m <= segs[0].from) return 0;
+  for(const s of segs){
+    if(m <= s.to) return s.y + (m - s.from) / Math.max(1, s.to - s.from) * s.h;
+  }
+  const last = segs[segs.length - 1];
+  return last.y + last.h;
+}
+
+// 时间重叠的块并排放，别互相盖住。最多按重叠层数等分宽度。
+function splitOverlaps(blocks){
+  blocks.sort((a, b) => a.top - b.top || b.bottom - a.bottom);
+  const out = [];
+  let group = [], end = -1;
+  const flush = () => {
+    const n = group.length;
+    group.forEach((b, i) => { b.n = n; b.i = i; });
+    out.push(...group);
+    group = [];
+  };
+  blocks.forEach(b => {
+    if(group.length && b.top >= end){ flush(); end = -1; }
+    group.push(b);
+    end = Math.max(end, b.bottom);
+  });
+  if(group.length) flush();
+  return out;
+}
+
+function renderTimetable(){
+  const rows = SCH.rows || [];
+  const axis = buildAxis(SCH_META.periods);
+  const q = $('#schQ').value.trim().toLowerCase();
+  const kind = $('#schKind').value;
+  const hit = e => (!kind || e.kind === kind) &&
+    (!q || [e.title, e.place, e.chat_name, e.label, e.owner]
+      .some(v => (v || '').toLowerCase().includes(q)));
+  const hitN = rows.filter(hit).length;
+
+  // 顶部摘要用日期范围说清"这是哪几天"，不再报周次号
+  const wsD = new Date(WEEK_START * 1000), weD = new Date((WEEK_START + 6 * 86400) * 1000);
+  const label = `${wsD.getMonth()+1}月${wsD.getDate()}日–${weD.getMonth()+1}月${weD.getDate()}日`;
+  // "今天几项"只在看本周时才有意义，翻到别的周就别摆一个恒为 0 的数字
+  const thisWeek = WEEK_START === mondayOf(nowSec());
+  const todayN = rows.filter(e => dayKeyOf(e.start_at) === dayKeyOf(nowSec())).length;
+  $('#schSum').innerHTML =
+    `<span class="k">${label}</span> <b>${rows.length}</b>` +
+    (thisWeek ? `<span class="k">今天</span> <b>${todayN}</b>` : '') +
+    (hitN !== rows.length ? `<span class="k">高亮</span> <b>${hitN}</b>` : '');
+
+  // ── 表头：周一到周日
+  let head = '<div class="tt-h"><div class="cor"></div>';
+  for(let i = 0; i < 7; i++){
+    const d = new Date((WEEK_START + i * 86400) * 1000);
+    const isToday = WEEK_START + i * 86400 === today0();
+    head += `<div class="d${isToday ? ' today' : ''}">
+      <span class="w">${WD[WD_ORDER[i]]}</span>
+      <span class="n">${d.getMonth()+1}/${pad2(d.getDate())}</span></div>`;
+  }
+  head += '</div>';
+
+  // ── 全天/截止：单独一条窄带，不然会全堆在 23:59
+  const allday = rows.filter(e => e.all_day);
+  let band = '';
+  if(allday.length){
+    band = '<div class="tt-ad"><div class="cor"></div>';
+    for(let i = 0; i < 7; i++){
+      const d0 = WEEK_START + i * 86400;
+      const items = allday.filter(e => e.start_at >= d0 && e.start_at < d0 + 86400 && hit(e));
+      band += `<div class="ad">${items.map(e =>
+        `<span class="adc ${esc(e.kind)}${e.event_id ? ' hasdel' : ''}" data-mid="${e.message_id || ''}"
+          data-eid="${e.event_id || ''}"
+          title="${esc(e.title)}">${esc(shortTitle(e.title, 10))}${e.event_id
+            ? `<button class="del" data-eid="${e.event_id}" title="删掉这条">✕</button>` : ''}</span>`).join('')}</div>`;
+    }
+    band += '</div>';
+  }
+
+  // ── 左侧节次轴
+  let axisHtml = `<div class="tt-axis" style="height:${axis.total}px">`;
+  axis.segs.forEach(s => {
+    if(s.n == null) return;
+    axisHtml += `<div class="p" style="top:${s.y + 3}px">
+      <span>${s.s}</span><b>${s.n}</b><span>${s.e}</span></div>`;
+  });
+  axisHtml += '</div>';
+
+  // ── 七列
+  let cols = '';
+  for(let i = 0; i < 7; i++){
+    const d0 = WEEK_START + i * 86400;
+    const isToday = d0 === today0();
+    const day = rows.filter(e => !e.all_day && e.start_at >= d0 && e.start_at < d0 + 86400);
+    const blocks = splitOverlaps(day.map(e => {
+      const sm = minOf(e.start_at);
+      const em = e.end_at ? Math.max(sm + 15, minOf(e.end_at)) : sm + 45;
+      const top = yAt(axis, sm);
+      const bottom = yAt(axis, em);
+      // h 留 24px 是为了放下两行字；但判重叠要用真实时间的 bottom，
+      // 否则 11:00 和 12:00 两件事会被 24px 撑出来的高度挤成左右两半。
+      return {e, top, bottom, h: Math.max(24, bottom - top), dim: !hit(e)};
+    }));
+    let inner = '';
+    axis.segs.forEach(s => {
+      if(s.n == null) return;
+      inner += `<i class="ln" style="top:${s.y}px"></i>`;
+    });
+    blocks.forEach(b => {
+      const e = b.e;
+      // 截止/考试用固定色：这两种要一眼看见，不能跟着标题乱跳色
+      const hue = e.kind === 'deadline' ? 355 : e.kind === 'exam' ? 28 : hueOf(e.title);
+      const time = clockOf(e.start_at) + (e.end_at ? '–' + clockOf(e.end_at) : '');
+      inner += `<div class="blk ${esc(e.kind)}${b.h < 40 ? ' sm' : b.h < 76 ? ' md' : ''}${b.dim ? ' dim' : ''}"
+        style="top:${b.top}px;height:${b.h}px;--h:${hue};
+          left:calc(${(b.i * 100 / b.n).toFixed(3)}% + 3px);
+          width:calc(${(100 / b.n).toFixed(3)}% - 6px)"
+        data-mid="${e.message_id || ''}" data-eid="${e.event_id || ''}" title="${esc(e.title)}">
+        ${e.event_id ? `<button class="del" data-eid="${e.event_id}" title="删掉这条">✕</button>` : ''}
+        <div class="bt">${esc(shortTitle(e.title))}</div>
+        <div class="bm">${time}${e.repeat ? ' · 每周' : ''}</div>
+        ${e.place ? `<div class="bp">${esc(e.place)}</div>` : ''}
+      </div>`;
+    });
+    cols += `<div class="tt-col${isToday ? ' today' : ''}" style="height:${axis.total}px">${inner}</div>`;
+  }
+
+  // ── 此刻的那条红线
+  let nowLine = '';
+  const now = nowSec();
+  if(now >= WEEK_START && now < WEEK_START + 7 * 86400){
+    const idx = Math.floor((now - WEEK_START) / 86400);
+    const y = yAt(axis, minOf(now));
+    if(y > 0 && y < axis.total){
+      nowLine = `<div class="nowline" style="top:${y}px;
+        left:calc(46px + (100% - 46px) * ${idx} / 7);
+        width:calc((100% - 46px) / 7)"></div>`;
+    }
+  }
+
+  $('#ttWrap').innerHTML = `<div class="tt">${head}${band}
+    <div class="tt-b" style="height:${axis.total}px">${axisHtml}${cols}${nowLine}</div></div>`;
+
+  // 点块跳回原消息。没来源的（手工加的）就不响应，别给个假的点击反馈
+  $('#ttWrap').querySelectorAll('.blk[data-mid],.adc[data-mid]').forEach(el =>
+    el.addEventListener('click', () => {
+      const mid = Number(el.dataset.mid);
+      if(mid) openContext(mid);
+    }));
+
+  // 右键改细节：课表块和全天带都要能改
+  $('#ttWrap').querySelectorAll('.blk,.adc').forEach(bindEvContext);
+
+  // 手工日程的删除键
+  $('#ttWrap').querySelectorAll('.blk .del,.adc .del').forEach(el =>
+    el.addEventListener('click', ev => {
+      ev.stopPropagation();
+      const box = el.closest('.blk') || el.closest('.adc');
+      armDelete(el, () => deleteEvent(Number(el.dataset.eid), box ? box.title : ''));
+    }));
+
+  // 点课表空白处 = 在那个时刻新建。比先点「+ 新建」再挑时间顺手得多。
+  $('#ttWrap').querySelectorAll('.tt-col').forEach((el, i) => {
+    el.addEventListener('click', ev => {
+      if(ev.target.closest('.blk')) return;      // 点块是跳消息
+      const y = ev.clientY - el.getBoundingClientRect().top;
+      const mins = Math.max(0, Math.round(minAt(axis, y) / 5) * 5);
+      openEventForm({date: ymdOf(WEEK_START + i * 86400), time: hhmmOf(mins)});
+    });
+  });
+}
+
+// ── 列表：按天分组的流水（课表看不全的时候用） ─────────
+async function loadSchedule(){
+  const days = Number($('#schRange').value) || 30;
+  try{
+    const d = await api('/api/schedule?days=' + days);
+    SCH = d;
+    SCH_META = {
+      periods: d.periods || [], term_start: d.term_start || 0,
+      week_no: d.week_no || 0, now: d.now || nowSec(),
+    };
+    renderSchedule();
+  }catch(e){
+    $('#schBody').innerHTML = `<div class="inner"><div class="empty">${esc(e.message)}</div></div>`;
+  }
+}
+
+function renderSchedule(){
+  const rows = SCH.rows || [];
+  const q = $('#schQ').value.trim().toLowerCase();
+  const kind = $('#schKind').value;
+  const hit = rows.filter(e =>
+    (!kind || e.kind === kind) &&
+    (!q || [e.title, e.place, e.chat_name, e.label, e.owner]
+      .some(v => (v || '').toLowerCase().includes(q))));
+
+  // 顶部小计：今天 / 明天 / 本周，按未筛选的全量算，避免筛选后数字失真
+  const todayKey = dayKeyOf(SCH.today0 || nowSec());
+  const tomorrowKey = dayKeyOf((SCH.today0 || nowSec()) + 86400);
+  const now = new Date();
+  const weekEnd = new Date(now); weekEnd.setDate(weekEnd.getDate() + (7 - now.getDay()));
+  const cnt = {today:0, tomorrow:0, week:0};
+  rows.forEach(e => {
+    const k = dayKeyOf(e.start_at);
+    if(k === todayKey) cnt.today++;
+    if(k === tomorrowKey) cnt.tomorrow++;
+    if(e.start_at <= weekEnd.getTime()/1000 + 86399) cnt.week++;
+  });
+  $('#schSum').innerHTML =
+    `<span class="k">今天</span> <b>${cnt.today}</b>` +
+    `<span class="k">明天</span> <b>${cnt.tomorrow}</b>` +
+    `<span class="k">本周</span> <b>${cnt.week}</b>` +
+    `<span class="k">共</span> <b>${rows.length}</b>` +
+    (hit.length !== rows.length ? `<span class="k">筛出</span> <b>${hit.length}</b>` : '');
+
+  if(!hit.length){
+    const days = Number($('#schRange').value) || 30;
+    $('#schBody').innerHTML = `<div class="inner"><div class="empty">` +
+      (rows.length ? '没有匹配的日程。换个关键词或类型试试。'
+        : `未来 ${days} 天没有排期。<br>群消息里出现截止时间、上课节次、会议时间后，会自动排到这里。`) +
+      `</div></div>`;
+    return;
+  }
+
+  let html = '', last = '';
+  let dayCount = 0;
+  const flushDay = () => {
+    if(last) html = html.replace('__N__', dayCount ? `${dayCount} 项` : '');
+  };
+  for(let i = 0; i < hit.length; i++){
+    const e = hit[i];
+    const k = dayKeyOf(e.start_at);
+    if(k !== last){
+      flushDay();
+      last = k; dayCount = 0;
+      const dd = new Date(e.start_at * 1000);
+      const isToday = k === todayKey;
+      html += `<div class="dayh">
+        <span class="d ${isToday ? 'today' : ''}">${dd.getMonth()+1}月${dd.getDate()}日 ${WD[dd.getDay()]}</span>
+        <span class="w">${isToday ? '今天' : ''}</span>
+        <span class="n">__N__</span>
+      </div>`;
+    }
+    dayCount++;
+    const time = e.all_day
+      ? (e.kind === 'deadline' ? '截止' : '全天')
+      : clockOf(e.start_at) + (e.end_at ? '–' + clockOf(e.end_at) : '');
+    html += `<div class="ev ${esc(e.kind)} ${e.message_id ? 'jumpable' : ''}${k === todayKey ? ' today' : ''}"
+                  data-mid="${e.message_id || ''}" data-eid="${e.event_id || ''}">
+      <div class="tm ${e.all_day ? 'allday' : ''}">${time}</div>
+      <div class="bd">
+        <div class="tt">${esc(e.title)}</div>
+        <div class="mm">
+          <span class="k">${esc(e.label)}</span>
+          ${e.place ? `<span>${esc(e.place)}</span>` : ''}
+          ${e.repeat ? '<span>每周</span>' : ''}
+          ${e.owner ? `<span>· ${esc(e.owner)}</span>` : ''}
+          ${e.event_id ? `<button class="del" data-eid="${e.event_id}" title="删掉这条">删</button>` : ''}
+        </div>
+      </div>
+      <div class="right">${esc(e.chat_name || '')}</div>
+    </div>`;
+  }
+  flushDay();
+
+  $('#schBody').innerHTML = `<div class="inner">${html}</div>`;
+  $('#schBody').querySelectorAll('.ev.jumpable').forEach(el =>
+    el.addEventListener('click', () => {
+      const mid = Number(el.dataset.mid);
+      if(mid) openContext(mid);
+    }));
+  $('#schBody').querySelectorAll('.ev').forEach(bindEvContext);
+  $('#schBody').querySelectorAll('.ev .del').forEach(el =>
+    el.addEventListener('click', ev => {
+      ev.stopPropagation();
+      const row = el.closest('.ev');
+      armDelete(el, () => deleteEvent(Number(el.dataset.eid),
+        row ? (row.querySelector('.tt') || {}).textContent : ''));
+    }));
+}
+
+// ── 待办 ────────────────────────────────────────────
+let TODOS = {rows:[], counts:{}};
+let todoStatus = 'open';
+// AI 选择模式：勾选只表示"要交给 AI"，和"完成"是两回事，
+// 所以用一个独立的集合，不动 todo.status。
+let AI_PICK = false;
+const AI_SEL = new Set();
+// 对话状态：CHAT_ID 是当前会话，CHAT_BUSY 表示它还在想（此时不让再发）
+let CHAT_ID = 0, CHAT_TIMER = 0, CHAT_BUSY = false;
+// 勾了待办点「AI 处理」后，先开着对话框等人补要求；真正发送时才带上这几条。
+let CHAT_PENDING = null;
+
+async function loadTodos(){
+  const chat = $('#todoChat').value;
+  const days = $('#todoRange').value || '0';
+  try{
+    const d = await api('/api/todos?limit=400&status=' + todoStatus +
+      '&days=' + encodeURIComponent(days) +
+      (chat ? '&chat=' + encodeURIComponent(chat) : ''));
+    TODOS = d;
+    renderTodos();
+  }catch(e){
+    $('#todoBody').innerHTML = `<div class="inner"><div class="empty">${esc(e.message)}</div></div>`;
+  }
+}
+
+function renderTodos(){
+  const rows0 = TODOS.rows || [];
+  const win = TODOS.counts || {};          // 当前时间窗内的
+  const open = win.open || 0;
+  const done = win.done || 0;
+  // 角标是全局的：还有多少活没干，不该被"近一周"藏掉
+  setTodoBadge(((TODOS.counts_all || {}).open) || 0);
+  const q = $('#todoQ').value.trim().toLowerCase();
+  const rows = q
+    ? rows0.filter(t => [t.text, t.owner, t.chat_name].some(v => (v || '').toLowerCase().includes(q)))
+    : rows0;
+  $('#todoSum').innerHTML =
+    `<span class="k">未完成</span> <b>${open}</b><span class="k">已完成</span> <b>${done}</b>` +
+    (rows.length !== rows0.length ? `<span class="k">筛出</span> <b>${rows.length}</b>` : '');
+  if(!rows.length){
+    // 时间窗里空了不等于没有待办，提示里说清楚，别让人以为数据丢了
+    const scoped = Number($('#todoRange').value) > 0;
+    $('#todoBody').innerHTML = `<div class="inner"><div class="empty">` +
+      (rows0.length ? '没有匹配的待办。'
+        : scoped ? '这段时间没有待办。<br>切到「全部」看看更早的。'
+        : (todoStatus === 'done' ? '还没有已完成的待办。'
+          : '还没有待办。<br>点右上「整理」，从历史消息里把任务抽出来。')) +
+      `</div></div>`;
+    return;
+  }
+  const now = Date.now()/1000;
+  const html = rows.map(t => {
+    const due = t.due_at ? `<span class="pill ${t.due_at < now && t.status !== 'done' ? 'over' : 'due'}">${fmtDue(t.due_at)}</span>` : '';
+    const pr = t.priority === 'high' ? '<span class="pill high">紧急</span>' : '';
+    const picked = AI_SEL.has(t.id);
+    // 选择模式下复选框换成"选中"，不再改完成状态——
+    // 同一个框两种含义最容易误操作，宁可换个样式。
+    const box = AI_PICK
+      ? `<input type="checkbox" class="pick" data-pid="${t.id}" ${picked ? 'checked' : ''}>`
+      : `<input type="checkbox" data-tid="${t.id}" ${t.status === 'done' ? 'checked' : ''}>`;
+    return `<div class="todo ${t.status === 'done' ? 'done' : ''}${picked ? ' picked' : ''}" data-row="${t.id}">
+      ${box}
+      <div class="txt">
+        <div class="t">${esc(t.text)}</div>
+        <div class="meta2">
+          <span>${esc(t.chat_name||'')}</span>
+          ${t.owner ? `<span>· ${esc(t.owner)}</span>` : ''}
+          ${t.sent_at ? `<span>· ${esc(fmtDue(t.sent_at))}</span>` : ''}
+          ${t.message_id ? `<a href="#" class="jump" data-mid="${t.message_id}">看原消息</a>` : ''}
+        </div>
+      </div>
+      <div class="right">${pr}${due}</div>
+    </div>`;
+  }).join('');
+  $('#todoBody').innerHTML = `<div class="inner">${html}</div>`;
+  $('#todoBody').querySelectorAll('input[data-tid]').forEach(el =>
+    el.addEventListener('change', () => toggleTodo(Number(el.dataset.tid), el.checked)));
+  $('#todoBody').querySelectorAll('input[data-pid]').forEach(el =>
+    el.addEventListener('change', () => {
+      const id = Number(el.dataset.pid);
+      if(el.checked) AI_SEL.add(id); else AI_SEL.delete(id);
+      syncPick();
+    }));
+  // 选择模式下点整行也能勾，不用非得戳那个小方块
+  if(AI_PICK){
+    $('#todoBody').querySelectorAll('.todo[data-row]').forEach(el =>
+      el.addEventListener('click', ev => {
+        if(ev.target.closest('input,a')) return;
+        const id = Number(el.dataset.row);
+        if(AI_SEL.has(id)) AI_SEL.delete(id); else AI_SEL.add(id);
+        const box = el.querySelector('input[data-pid]');
+        if(box) box.checked = AI_SEL.has(id);
+        syncPick();
+      }));
+  }
+  $('#todoBody').querySelectorAll('.jump').forEach(el =>
+    el.addEventListener('click', e => {
+      e.preventDefault();
+      openContext(Number(el.dataset.mid));
+    }));
+}
+
+function syncPick(){
+  const n = AI_SEL.size;
+  $('#aiCount').textContent = n;
+  $('#aiGo').disabled = n === 0;
+  $('#todoBody').querySelectorAll('.todo[data-row]').forEach(el =>
+    el.classList.toggle('picked', AI_SEL.has(Number(el.dataset.row))));
+}
+
+function setPick(on){
+  AI_PICK = on;
+  AI_SEL.clear();
+  $('#v-todos').classList.toggle('picking', on);
+  $('#aiBar').classList.toggle('on', on);
+  $('#btnAiPick').classList.toggle('primary', on);
+  $('#btnAiPick').textContent = on ? '退出选择' : 'AI 处理';
+  renderTodos();
+  syncPick();
+}
+
+async function toggleTodo(id, done){
+  try{
+    const d = await api('/api/todos/status', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({id, status: done ? 'done' : 'open'}),
+    });
+    setTodoBadge((d.counts && d.counts.open) || 0);
+    if(done) toast('已完成');
+    await loadTodos();
+  }catch(e){ toast('操作失败：' + e.message); }
+}
+
+// ── AI 对话 ─────────────────────────────────────────
+// 勾了待办点「AI 处理」：不急着发，先打开对话框让人把要求说清楚。
+// 待办只是"上下文"，真正要让 AI 做什么（写回复？总结？排优先级？）得由人说。
+async function runAi(ids, mode){
+  ids = ids || [...AI_SEL];
+  mode = mode || ($('#aiMode') && $('#aiMode').value) || 'do';
+  if(!ids.length){ toast('先勾几条待办'); return; }
+  // 先收起选择条，再开对话。待办先存着，等人写要求、点发送时才一起带过去。
+  setPick(false);
+  CHAT_PENDING = {ids, mode};
+  await openChat(0);
+  renderPendingBar();
+  $('#chatInput').placeholder = '说说想让它做什么…比如「帮我写回复」「总结成周报」';
+  $('#chatInput').focus();
+}
+
+function renderPendingBar(){
+  const n = CHAT_PENDING ? CHAT_PENDING.ids.length : 0;
+  let el = $('#chatPendingBar');
+  if(!n){ if(el) el.remove(); return; }
+  if(!el){
+    el = document.createElement('div');
+    el.id = 'chatPendingBar';
+    $('#chat').querySelector('.cbox').insertBefore(el, $('#chatBody'));
+  }
+  el.innerHTML = `<span>已选 <b>${n}</b> 条待办</span>` +
+    `<span class="sp"></span>` +
+    `<button id="chatDropPend" title="不再带着这些待办，只当作普通对话">不带待办</button>`;
+  el.querySelector('#chatDropPend').addEventListener('click', () => {
+    CHAT_PENDING = null;
+    renderPendingBar();
+    $('#chatInput').placeholder = '问点什么…比如「资料库里有哪些助学金文件」';
+  });
+}
+
+// 历史会话列表：记录一直在库里，这里让人能扫一眼、点进去接着聊。
+async function loadChatHist(){
+  const list = $('#chatHistList');
+  if(!list) return;
+  let chats = [];
+  try{
+    const d = await api('/api/chats');
+    chats = (d && d.chats) || [];
+  }catch(_){ /* 取不到就显示空，不打断开窗 */ }
+  if(!chats.length){
+    list.innerHTML = '<div class="hempty">还没有对话。<br>问一句，它就会留在这里。</div>';
+    return;
+  }
+  list.innerHTML = chats.map(c => {
+    const t = c.title || '（无标题）';
+    const d = (c.updated_at || '').replace('T', ' ').slice(0, 16);
+    return `<div class="hitem${c.id === CHAT_ID ? ' cur' : ''}" data-id="${c.id}">
+        <div class="t">${esc(t)}</div>
+        <div class="d">${esc(d)}</div>
+        <button class="hdel" data-del="${c.id}" title="删除这个对话">✕</button>
+      </div>`;
+  }).join('');
+  list.querySelectorAll('.hitem').forEach(el =>
+    el.addEventListener('click', e => {
+      if(e.target.dataset.del){ delChat(Number(e.target.dataset.del)); return; }
+      openChat(Number(el.dataset.id));
+    }));
+}
+
+async function delChat(id){
+  const btn = document.querySelector(`[data-del="${id}"]`);
+  // 两段式：第一次点只是把按钮变成「确认」，避免内嵌 WebView 拦 window.confirm
+  if(btn && btn.dataset.armed !== '1'){
+    btn.dataset.armed = '1';
+    btn.textContent = '确认';
+    btn.style.opacity = '1';
+    setTimeout(() => { if(btn.isConnected){ btn.dataset.armed=''; btn.textContent='✕'; } }, 2600);
+    return;
+  }
+  try{
+    const r = await api('/api/chat/delete', {method: 'POST',
+      headers: {'Content-Type': 'application/json'}, body: JSON.stringify({id})});
+    if(!r.ok){ toast(r.detail || '删不掉'); return; }
+    if(CHAT_ID === id) openChat(0);
+    await loadChatHist();
+  }catch(e){ toast('删除失败：' + e.message); }
+}
+
+async function openChat(chatId){
+  clearTimeout(CHAT_TIMER);
+  CHAT_ID = Number(chatId) || 0;
+  CHAT_BUSY = false;
+  $('#chat').classList.add('on');
+  $('#chatBody').innerHTML = '';
+  $('#chatInput').value = '';
+  autoGrow($('#chatInput'));
+  $('#chatTitle').textContent = CHAT_ID ? '对话' : '新对话';
+  $('#chatMeta').textContent = AGENT.model || '';
+  loadChatHist();
+  if(CHAT_ID) await pullChat(true); else renderChatEmpty();
+  setTimeout(() => $('#chatInput').focus(), 30);
+}
+
+// 每次都整段重取，而不是增量：一轮回答的状态会从 running 变成 done，
+// 增量拉取拿不到"同一条消息的更新"，只能靠全量重画。
+async function pullChat(toBottom){
+  clearTimeout(CHAT_TIMER);
+  if(!CHAT_ID) return;
+  let d;
+  try{
+    d = await api('/api/chat?id=' + CHAT_ID);
+  }catch(e){
+    toast('取对话失败：' + e.message);
+    return;
+  }
+  if(!d.ok){ toast(d.detail || '这个对话不在了'); return; }
+  $('#chatTitle').textContent = d.chat.title || '对话';
+  const msgs = d.messages || [];
+  renderChat(msgs, toBottom);
+  CHAT_BUSY = msgs.some(m => m.status === 'running');
+  if(CHAT_BUSY) CHAT_TIMER = setTimeout(() => pullChat(true), 900);
+}
+
+function renderChat(msgs, toBottom){
+  const body = $('#chatBody');
+  if(!msgs.length){ renderChatEmpty(); return; }
+  const nearBottom = body.scrollHeight - body.scrollTop - body.clientHeight < 60;
+  body.innerHTML = msgs.map(m => {
+    if(m.role === 'user'){
+      return `<div class="msg me"><div class="bub">${esc(m.content)}</div></div>`;
+    }
+    let inner;
+    if(m.status === 'running'){
+      inner = '<span class="wait"><i></i><i></i><i></i> 正在想…</span>';
+    }else if(m.status === 'error'){
+      inner = `<span class="err">${esc(m.error || '出错了')}</span>`;
+    }else{
+      inner = esc(m.content || '（模型没返回内容）');
+    }
+    const refs = (m.refs && m.refs.length)
+      ? `<div class="refs">${m.refs.map(r => {
+          if(r.generated)
+            return `<button class="gen" data-gen="${esc(r.path||'')}" title="用系统程序打开">📄 ${esc(r.filename)}</button>`;
+          return `<button data-file="${r.id}" title="用系统程序打开">${esc(r.filename)}</button>`;
+        }).join('')}</div>`
+      : '';
+    return `<div class="msg ai"><div><div class="bub${m.status === 'error' ? ' err' : ''}">`
+      + inner + '</div>' + refs + '</div></div>';
+  }).join('');
+  body.querySelectorAll('[data-file]').forEach(el =>
+    el.addEventListener('click', () => openFileById(Number(el.dataset.file))));
+  body.querySelectorAll('[data-gen]').forEach(el =>
+    el.addEventListener('click', async () => {
+      try{
+        await api('/api/files/open-generated', {method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({path: el.dataset.gen})});
+      }catch(_){ toast('打不开这个文件'); }
+    }));
+  if(toBottom || nearBottom) body.scrollTop = body.scrollHeight;
+}
+
+function renderChatEmpty(){
+  const examples = [
+    '资料库里有哪些跟助学金有关的文件？',
+    '最近的讲座通知是什么时候、在哪？',
+    '把国家助学金名单里 23 中文的人列出来',
+  ];
+  $('#chatBody').innerHTML = `<div class="chatEmpty">
+    <div class="hint">可以问资料库里的东西，它会自己去翻：</div>
+    ${examples.map(t => `<button data-fill="${esc(t)}">${esc(t)}</button>`).join('')}
+  </div>`;
+  $('#chatBody').querySelectorAll('[data-fill]').forEach(el =>
+    el.addEventListener('click', () => {
+      $('#chatInput').value = el.dataset.fill;
+      autoGrow($('#chatInput'));
+      $('#chatInput').focus();
+    }));
+}
+
+async function sendChat(){
+  const box = $('#chatInput');
+  const text = box.value.trim();
+  if(!text) return;
+  if(CHAT_BUSY){ toast('等它说完再发'); return; }
+  // 带着待办上下文时，走「开对话并带待办」这条路，一次把要求+待办发出去。
+  const pend = CHAT_PENDING;
+  if(pend && !CHAT_ID){
+    CHAT_PENDING = null;
+    renderPendingBar();
+    box.value = ''; autoGrow(box);
+    const body = $('#chatBody');
+    if(body.querySelector('.chatEmpty')) body.innerHTML = '';
+    body.insertAdjacentHTML('beforeend',
+      `<div class="msg me"><div class="bub">${esc(text)}</div></div>`);
+    body.insertAdjacentHTML('beforeend',
+      `<div class="msg ai" id="chatPending"><div><div class="bub">`
+      + '<span class="wait"><i></i><i></i><i></i> 正在想…</span></div></div></div>');
+    body.scrollTop = body.scrollHeight;
+    CHAT_BUSY = true;
+    try{
+      const r = await api('/api/chat/new', {method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ids: pend.ids, mode: pend.mode, text})});
+      if(!r.ok){
+        toast(r.detail || '跑不起来');
+        if(/配置|API Key/.test(r.detail || '')) setView('agent');
+        $('#chatPending')?.remove();
+        CHAT_BUSY = false;
+        return;
+      }
+      CHAT_ID = r.chat_id;
+      await pullChat(true);
+      loadChatHist();
+    }catch(e){
+      toast('发送失败：' + e.message);
+      $('#chatPending')?.remove();
+      CHAT_BUSY = false;
+    }
+    return;
+  }
+  if(!CHAT_ID){
+    try{
+      const r = await api('/api/chat/new', {method: 'POST',
+        headers: {'Content-Type': 'application/json'}, body: '{}'});
+      if(!r.ok){ toast(r.detail || '开不了对话'); return; }
+      CHAT_ID = r.chat_id;
+    }catch(e){ toast('开不了对话：' + e.message); return; }
+    loadChatHist();
+  }
+  box.value = ''; autoGrow(box);
+  // 先把这句显示出来：点了发送却毫无反应，比慢更难受
+  const body = $('#chatBody');
+  if(body.querySelector('.chatEmpty')) body.innerHTML = '';
+  body.insertAdjacentHTML('beforeend',
+    `<div class="msg me"><div class="bub">${esc(text)}</div></div>`);
+  body.insertAdjacentHTML('beforeend',
+    `<div class="msg ai" id="chatPending"><div><div class="bub">`
+    + '<span class="wait"><i></i><i></i><i></i> 正在想…</span></div></div></div>');
+  body.scrollTop = body.scrollHeight;
+  CHAT_BUSY = true;
+  try{
+    const r = await api('/api/chat/send', {method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({chat_id: CHAT_ID, text})});
+    if(!r.ok){
+      toast(r.detail || '发不出去');
+      $('#chatPending')?.remove();
+      CHAT_BUSY = false;
+      return;
+    }
+    await pullChat(true);
+  }catch(e){
+    toast('发送失败：' + e.message);
+    $('#chatPending')?.remove();
+    CHAT_BUSY = false;
+  }
+}
+
+function closeChat(){
+  clearTimeout(CHAT_TIMER);
+  CHAT_ID = 0; CHAT_BUSY = false;
+  CHAT_PENDING = null;
+  $('#chatPendingBar')?.remove();
+  $('#chatInput').placeholder = '问点什么…比如「资料库里有哪些助学金文件」';
+  $('#chat').classList.remove('on');
+}
+
+function autoGrow(el){
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 132) + 'px';
+}
+
+// 自动化的单次结果：没有上下文可接，所以只是"看一眼"，不放进对话里
+async function openRun(runId){
+  try{
+    const d = await api('/api/agent/run?id=' + runId);
+    $('#runTitle').textContent = d.title || '运行结果';
+    $('#runMeta').textContent = d.model || '';
+    $('#runBody').textContent = d.status === 'error'
+      ? (d.error || '出错了') : (d.output || '（模型没返回内容）');
+    $('#runBody').classList.toggle('err', d.status === 'error');
+    $('#runView').classList.add('on');
+  }catch(e){ toast('取结果失败：' + e.message); }
+}
+
+// ── 助手页：配置 / 规则 / 历史 ───────────────────────
+let AGENT = {configured:false, base_url:'', model:'', key_hint:'',
+  modes:[], rules:[], recent:[], chats:[]};
+let RULE_EDIT = null;          // 正在编辑的规则，null = 不显示表单
+
+const TRIGGER_TXT = {daily:'每天', new_todo:'有新待办时', manual:'只手动'};
+const SCOPE_TXT = {today:'今天到期', week:'本周到期', open:'所有未完成'};
+
+async function loadAgent(){
+  try{
+    AGENT = await api('/api/agent');
+    fillAiModes();
+    renderAgent();
+  }catch(e){
+    $('#agentBody').innerHTML = `<div class="inner"><div class="empty">${esc(e.message)}</div></div>`;
+  }
+}
+
+const AI_MODES_FALLBACK = [{key:'do',label:'帮我做'},{key:'plan',label:'排个顺序'},
+  {key:'reply',label:'写回复'},{key:'brief',label:'提炼要点'}];
+
+function fillAiModes(){
+  const sel = $('#aiMode');
+  const want = sel.value;
+  const modes = (AGENT.modes && AGENT.modes.length) ? AGENT.modes : AI_MODES_FALLBACK;
+  sel.innerHTML = modes
+    .map(m => `<option value="${esc(m.key)}">${esc(m.label)}</option>`).join('');
+  if(want) sel.value = want;
+}
+
+function ruleHtml(r){
+  const when = r.trigger === 'daily'
+    ? `每天 ${pad2(r.at_hour)}:00 · ${SCOPE_TXT[r.scope] || ''}`
+    : `${TRIGGER_TXT[r.trigger] || r.trigger} · ${SCOPE_TXT[r.scope] || ''}`;
+  return `<div class="rule">
+    <div>
+      <div class="nm">${esc(r.name)}${r.enabled ? '' : ' <span class="pill">已停用</span>'}</div>
+      <div class="ds">${esc(when)}<br>${esc(r.prompt)}</div>
+    </div>
+    <div class="ops">
+      <button data-run="${r.id}">现在跑</button>
+      <button data-edit="${r.id}">改</button>
+      <button data-del="${r.id}">删</button>
+    </div>
+  </div>`;
+}
+
+function ruleForm(r){
+  r = r || {};
+  return `<div class="rule"><div style="grid-column:1/-1">
+    <div class="grid rg">
+      <div class="f"><label>名字</label>
+        <input id="rfName" value="${esc(r.name || '')}" placeholder="例：早上过一遍今天要交的"></div>
+      <div class="f"><label>什么时候</label>
+        <select id="rfTrigger">
+          <option value="daily"${(!r.trigger || r.trigger === 'daily') ? ' selected' : ''}>每天定时</option>
+          <option value="manual"${r.trigger === 'manual' ? ' selected' : ''}>只手动跑</option>
+        </select></div>
+      <div class="f"><label>几点（0-23）</label>
+        <input id="rfHour" type="number" min="0" max="23" value="${r.at_hour ?? 8}"></div>
+      <div class="f"><label>看哪些待办</label>
+        <select id="rfScope">
+          <option value="today"${(!r.scope || r.scope === 'today') ? ' selected' : ''}>今天到期</option>
+          <option value="week"${r.scope === 'week' ? ' selected' : ''}>本周到期</option>
+          <option value="open"${r.scope === 'open' ? ' selected' : ''}>所有未完成</option>
+        </select></div>
+    </div>
+    <div class="f" style="margin-top:11px"><label>让它做什么</label>
+      <textarea id="rfPrompt" placeholder="例：把今天要交的东西列成清单，标出最急的一件">${esc(r.prompt || '')}</textarea></div>
+    <div class="row"><span class="sp"></span>
+      <button id="rfCancel">取消</button>
+      <button id="rfSave" class="primary">保存规则</button></div>
+  </div></div>`;
+}
+
+function renderAgent(){
+  const a = AGENT;
+  const rules = a.rules || [];
+  const chats = a.chats || [];
+  let rulesHtml = rules.map(ruleHtml).join('');
+  if(RULE_EDIT !== null) rulesHtml += ruleForm(RULE_EDIT);
+  if(!rulesHtml){
+    rulesHtml = '<div class="hint" style="margin:0">还没有规则。加一条试试，'
+      + '比如「每天 8 点，把今天要交的东西列个清单」。</div>';
+  }
+  // 最近对话：点一行直接把那次对话翻出来，不用先开对话框再在历史里找。
+  let chatHtml = chats.length ? chats.map(c => {
+    const t = c.title || '（无标题）';
+    const when = (c.updated_at || '').replace('T', ' ').slice(5, 16);
+    return `<div class="chat-row" data-chat="${c.id}">
+        <span class="tt">${esc(t)}</span>
+        <span class="at">${esc(when)}</span>
+      </div>`;
+  }).join('') : '<div class="hint" style="margin:0">还没有对话记录。点右上角「新对话」开始。</div>';
+  const html = `
+    <div class="card">
+      <h3>模型 ${a.configured ? '<span class="pill">已配置</span>' : ''}</h3>
+      <div class="hint">${a.configured
+        ? '密钥只存在本机 config.json，不进数据库，也不跟着备份走。'
+        : '还没配。填一个 API Key 就能用。国内推荐 DeepSeek（便宜、中文好），'
+          + '也可以用通义、Kimi、智谱，或者本机跑的 Ollama（地址填 http://127.0.0.1:11434/v1）。'}</div>
+      <div class="grid">
+        <div class="f"><label>接口地址</label>
+          <input id="agBase" value="${esc(a.base_url || '')}" placeholder="https://api.deepseek.com/v1"></div>
+        <div class="f"><label>模型名</label>
+          <input id="agModel" value="${esc(a.model || '')}" placeholder="deepseek-chat"></div>
+        <div class="f"><label>API Key</label>
+          <input id="agKey" type="password" placeholder="${esc(a.key_hint || 'sk-…')}"></div>
+      </div>
+      <div class="row"><span class="hint" style="margin:0">密钥留空表示不改。</span>
+        <span class="sp"></span>
+        <button id="agTest">测试连接</button>
+        <button id="agSave" class="primary">保存</button></div>
+      <div id="agTestOut" class="hint" style="margin:0;display:none"></div>
+    </div>
+    <div class="card">
+      <h3>自动化</h3>
+      <div class="hint">到点自动把待办交给模型，结果留在下面的记录里。
+        它只生成文字，<b>不会自己改待办、加日程</b>——要改还是你自己点。</div>
+      ${rulesHtml}
+      <div class="row"><button id="agAddRule">+ 加一条规则</button></div>
+    </div>
+    <div class="card">
+      <h3>最近对话</h3>
+      ${chatHtml}
+    </div>`;
+  $('#agentBody').innerHTML = `<div class="inner">${html}</div>`;
+  $('#agentSum').innerHTML =
+    `<span class="k">规则</span> <b>${rules.length}</b>` +
+    `<span class="k">对话</span> <b>${chats.length}</b>`;
+  bindAgent();
+}
+
+function bindAgent(){
+  // 真发一次请求才知道通不通。光看「已保存」判断不了——
+  // 地址被墙、密钥过期，文件里照样写着配置。
+  $('#agTest')?.addEventListener('click', async () => {
+    const out = $('#agTestOut');
+    const body = {
+      base_url: $('#agBase').value.trim(),
+      model: $('#agModel').value.trim(),
+    };
+    const key = $('#agKey').value.trim();
+    if(key) body.api_key = key;
+    out.style.display = '';
+    out.style.color = 'var(--ink2)';
+    out.textContent = '正在连…（最长等 25 秒）';
+    try{
+      const r = await api('/api/agent/test', {method: 'POST',
+        headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+      if(r.ok){
+        out.style.color = 'var(--ok)';
+        out.textContent = `通了 · ${r.ms} ms · 模型回「${r.reply || '(空)'}」`;
+      }else{
+        out.style.color = 'var(--red)';
+        out.textContent = r.error + (r.hint ? ' —— ' + r.hint : '');
+      }
+    }catch(e){
+      out.style.color = 'var(--red)';
+      out.textContent = '测试没跑起来：' + e.message;
+    }
+  });
+
+  $('#agSave')?.addEventListener('click', async () => {
+    const body = {
+      base_url: $('#agBase').value.trim(),
+      model: $('#agModel').value.trim(),
+    };
+    const key = $('#agKey').value.trim();
+    if(key) body.api_key = key;
+    try{
+      const r = await api('/api/agent/config', {method: 'POST',
+        headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+      AGENT = r;
+      fillAiModes();
+      renderAgent();
+      toast(r.configured ? '已保存，可以用了' : '已保存，但还缺 API Key');
+    }catch(e){ toast('保存失败：' + e.message); }
+  });
+
+  $('#agAddRule')?.addEventListener('click', () => {
+    RULE_EDIT = {};
+    renderAgent();
+  });
+
+  $('#rfSave')?.addEventListener('click', async () => {
+    const body = {
+      id: RULE_EDIT && RULE_EDIT.id ? RULE_EDIT.id : 0,
+      name: $('#rfName').value.trim(),
+      prompt: $('#rfPrompt').value.trim(),
+      trigger: $('#rfTrigger').value,
+      at_hour: Number($('#rfHour').value || 8),
+      scope: $('#rfScope').value,
+      enabled: true,
+    };
+    if(!body.prompt){ toast('得写一句让它做什么'); return; }
+    try{
+      const r = await api('/api/agent/rule', {method: 'POST',
+        headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+      if(!r.ok){ toast(r.detail || '保存失败'); return; }
+      RULE_EDIT = null;
+      await loadAgent();
+      toast('规则已保存');
+    }catch(e){ toast('保存失败：' + e.message); }
+  });
+
+  $('#rfCancel')?.addEventListener('click', () => {
+    RULE_EDIT = null;
+    renderAgent();
+  });
+
+  $('#agentBody').querySelectorAll('[data-run]').forEach(el =>
+    el.addEventListener('click', async () => {
+      try{
+        const r = await api('/api/agent/rule/run', {method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({id: Number(el.dataset.run)})});
+        if(!r.ok){ toast(r.detail || '跑不起来'); return; }
+        openRun(r.run_id);
+      }catch(e){ toast('请求失败：' + e.message); }
+    }));
+
+  $('#agentBody').querySelectorAll('[data-edit]').forEach(el =>
+    el.addEventListener('click', () => {
+      const r = (AGENT.rules || []).find(x => x.id === Number(el.dataset.edit));
+      if(r){ RULE_EDIT = r; renderAgent(); }
+    }));
+
+  $('#agentBody').querySelectorAll('[data-del]').forEach(el =>
+    el.addEventListener('click', () => {
+      armDelete(el, async () => {
+        try{
+          const r = await api('/api/agent/rule/delete', {method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({id: Number(el.dataset.del)})});
+          if(r.ok){ AGENT.rules = r.rules; renderAgent(); toast('已删除'); }
+        }catch(e){ toast('删除失败：' + e.message); }
+      });
+    }));
+
+  // 点最近对话直接把那次对话翻出来接着聊，不用先进对话框再翻历史
+  $('#agentBody').querySelectorAll('[data-chat]').forEach(el =>
+    el.addEventListener('click', () => {
+      openChat(Number(el.dataset.chat));
+    }));
+}
+
+// ── 产出物：AI 生成的文件单列一屏 ─────────────────────
+// 对话里的 refs chip 只能看到"那一次"生成的，这里把整个 AI生成 目录摊平，
+// 一行一个文件，点一下就用系统程序打开；右上角能刷新、能打开目录。
+async function loadOutputs(){
+  const body = $('#genBody');
+  let d;
+  try{
+    d = await api('/api/generated');
+  }catch(e){
+    body.innerHTML = `<div class="inner"><div class="empty">${esc(e.message)}</div></div>`;
+    return;
+  }
+  const files = (d && d.files) || [];
+  $('#genSum').innerHTML =
+    `<span class="k">产出物</span> <b>${files.length}</b>` +
+    (files.length ? `<span class="k">合计</span> <b>${fmtSize(files.reduce((s,f)=>s+(f.size||0),0))}</b>` : '');
+  if(!files.length){
+    body.innerHTML = `<div class="inner"><div class="empty">还没有产出物。<br>`
+      + `在对话里让它写个文档、生成个 Word，生成的文件会出现在这里。</div></div>`;
+    return;
+  }
+  const html = files.map((f, i) => `
+    <div class="gen-row" data-gi="${i}" tabindex="0" role="button" title="点一下用系统程序打开">
+      <div>
+        <div class="nm">📄 ${esc(f.name)}</div>
+        <div class="sub">${esc(fmtDue(f.mtime))}</div>
+      </div>
+      <span class="sz">${fmtSize(f.size)}</span>
+      <button class="pv" data-gopen="${i}" title="打开所在目录">📁</button>
+    </div>`).join('');
+  body.innerHTML = `<div class="inner">${html}</div>`;
+  const openFile = i => {
+    const f = files[Number(i)];
+    if(!f) return;
+    api('/api/files/open-generated', {method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({path: f.path})}).catch(() => toast('打不开这个文件'));
+  };
+  body.querySelectorAll('.gen-row[data-gi]').forEach(el => {
+    const open = e => {
+      // 点行尾 📁 是"打开所在目录"，点别处才是打开文件本体
+      if(e.target.closest && e.target.closest('[data-gopen]')) return;
+      openFile(el.dataset.gi);
+    };
+    el.addEventListener('click', open);
+    el.addEventListener('keydown', e => {
+      if(e.key !== 'Enter' && e.key !== ' ') return;
+      if(e.target.closest && e.target.closest('[data-gopen]')) return;
+      e.preventDefault();
+      openFile(el.dataset.gi);
+    });
+  });
+  body.querySelectorAll('[data-gopen]').forEach(el =>
+    el.addEventListener('click', e => {
+      e.stopPropagation();
+      api('/api/files/open-generated-dir', {method:'POST'}).catch(() => {});
+    }));
+}
+
+$('#btnGenRefresh').addEventListener('click', loadOutputs);
+$('#btnGenDir').addEventListener('click', async () => {
+  try{ await api('/api/files/open-generated-dir', {method:'POST'}); }
+  catch(e){ toast('打不开目录：' + e.message); }
+});
+
+// ── 资料库 ──────────────────────────────────────────
+// 两套分类，别混：
+//   TOPIC_* 是**内容**分类（名单/报名表/证明…），读正文判出来的，主视图用它；
+//   EXT_*   是**格式**分类（PDF/表格/视频…），看扩展名，只在"按文件类型"分组时用。
+const TOPIC_LABEL = {list:'名单名册', form:'报名表单', proof:'证明凭证',
+  notice:'通知文件', guide:'流程指引', study:'课程学习', event:'活动策划',
+  script:'创作剧本', other:'其他'};
+const TOPIC_ORDER = ['list','form','proof','notice','guide','study','event','script','other'];
+const EXT_LABEL = {pdf:'PDF',doc:'文档',sheet:'表格',slide:'演示',image:'图片',
+  video:'视频',audio:'音频',archive:'压缩包',app:'安装包',code:'代码',other:'其他'};
+const EXT_ORDER = ['pdf','doc','sheet','slide','image','video','audio','archive','app','code','other'];
+let FILES = {rows:[], summary:{}};
+let FILE_TOPIC = '';          // 当前选中的内容分类，'' = 全部
+let _ftimer = 0, _ftries = 0; // 分类中的自动刷新：定时器 + 剩余次数
+
+async function loadFiles(){
+  const chat = $('#fileChat').value;
+  const p = new URLSearchParams();
+  p.set('limit', '500');
+  if(chat) p.set('chat', chat);
+  if(FILE_TOPIC) p.set('topic', FILE_TOPIC);
+  try{
+    const d = await api('/api/files?' + p.toString());
+    FILES = d;
+    renderFiles();
+  }catch(e){
+    $('#fileBody').innerHTML = `<div class="inner"><div class="empty">${esc(e.message)}</div></div>`;
+  }
+}
+
+function renderFileCats(){
+  const s = FILES.summary || {};
+  const topics = s.topics || {};
+  const total = Object.values(topics).reduce((a, b) => a + b, 0);
+  const items = [['', '全部', total]].concat(TOPIC_ORDER.map(k => [k, TOPIC_LABEL[k], topics[k] || 0]));
+  $('#fileCats').innerHTML = items.map(([k, label, n]) =>
+    `<button class="c${k === FILE_TOPIC ? ' on' : ''}${n ? '' : ' zero'}" data-topic="${k}"
+       title="${k === '' ? '不限内容分类' : '按文件内容自动分类'}">${label}<b>${n}</b></button>`
+  ).join('');
+  $('#fileCats').querySelectorAll('.c').forEach(el =>
+    el.addEventListener('click', () => {
+      const k = el.dataset.topic;
+      if(k === FILE_TOPIC) return;
+      FILE_TOPIC = k;
+      loadFiles();
+    }));
+  // 还在后台读正文分类时，隔几秒自己刷一次，用户不用手动点刷新。
+  // 限次数：分类线程没在跑（比如 --no-sync）时不能没完没了地轮询。
+  clearTimeout(_ftimer);
+  const left = s.topics_pending || 0;
+  if(left > 0 && VIEW === 'files' && _ftries < 40){
+    _ftries++;
+    _ftimer = setTimeout(loadFiles, 3500);
+  }else if(!left){
+    _ftries = 0;
+  }
+}
+
+const monthOf = ts => {
+  const d = new Date((ts || 0) * 1000);
+  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}`;
+};
+
+// 按选择的维度切组。'time' 就是不分，保持后端给的时间倒序。
+function groupFiles(rows, mode){
+  if(mode === 'time') return [{title:'', rows}];
+  const keyOf = f => mode === 'topic' ? (f.topic || 'other')
+    : mode === 'kind' ? (f.cat || 'other')
+    : mode === 'chat' ? (f.chat_name || '未知群')
+    : monthOf(f.sent_at);
+  const map = new Map();
+  rows.forEach(f => {
+    const k = keyOf(f);
+    if(!map.has(k)) map.set(k, []);
+    map.get(k).push(f);
+  });
+  let keys = [...map.keys()];
+  if(mode === 'topic') keys.sort((a, b) => TOPIC_ORDER.indexOf(a) - TOPIC_ORDER.indexOf(b));
+  else if(mode === 'kind') keys.sort((a, b) => EXT_ORDER.indexOf(a) - EXT_ORDER.indexOf(b));
+  else if(mode === 'month') keys.sort().reverse();
+  else keys.sort((a, b) => String(a).localeCompare(String(b), 'zh'));
+  const nameOf = k => mode === 'topic' ? (TOPIC_LABEL[k] || '其他')
+    : mode === 'kind' ? (EXT_LABEL[k] || '其他') : k;
+  return keys.map(k => ({title: nameOf(k), rows: map.get(k)}));
+}
+
+function renderFiles(){
+  renderFileCats();
+  const body = $('#fileBody');
+  const keepTop = body.scrollTop;   // 自动刷新时别把用户滚回顶部
+  const s = FILES.summary || {};
+  const rows0 = FILES.rows || [];
+  const q = $('#fileQ').value.trim().toLowerCase();
+  const rows = q
+    ? rows0.filter(f => [f.filename, f.chat_name].some(v => (v || '').toLowerCase().includes(q)))
+    : rows0;
+  $('#fileSum').innerHTML =
+    `<span class="k">文件</span> <b>${s.files||0}</b>` +
+    `<span class="k">合计</span> <b>${fmtSize(s.bytes||0) || '0'}</b>` +
+    (s.missing ? `<span class="k">已失效</span> <b>${s.missing}</b>` : '') +
+    (s.topics_pending ? `<span class="k">分类中</span> <b>${s.topics_pending}</b>` : '') +
+    (rows.length !== rows0.length ? `<span class="k">筛出</span> <b>${rows.length}</b>` : '');
+  if(!rows.length){
+    const tip = FILE_TOPIC
+      ? `「${TOPIC_LABEL[FILE_TOPIC] || FILE_TOPIC}」里没有文件。`
+      : (rows0.length ? '没有匹配的文件。'
+        : '资料库还是空的。<br>点「整理文件」把群里的附件复制过来。');
+    $('#fileBody').innerHTML = `<div class="inner"><div class="empty">${tip}</div></div>`;
+    return;
+  }
+  // 分组后仍要能用下标找回原始行，所以先把顺序拍平再渲染
+  const groups = groupFiles(rows, $('#fileGroup').value);
+  const ordered = [];
+  const html = groups.map(g => {
+    const head = g.title
+      ? `<div class="grp">${esc(g.title)}<b>${g.rows.length} 个</b></div>` : '';
+    return head + g.rows.map(f => {
+      const i = ordered.push(f) - 1;
+      return `
+    <div class="file" data-fi="${i}" tabindex="0" role="button"
+         title="${esc(f.local_path || '源文件已被微信清理')}">
+      <div>
+        <div class="nm">${esc(f.filename||'')}${f.is_expired ? ' <span class="pill">源文件已清理</span>' : ''}</div>
+        <div class="sub"><span class="ct">${esc(TOPIC_LABEL[f.topic] || '其他')}</span>
+          <span>${esc(f.chat_name||'')}</span> · <span>${esc(fmtDue(f.sent_at))}</span></div>
+      </div>
+      <span class="sz">${fmtSize(f.size)}</span>
+      <button class="pv" data-pv="${i}" title="不打开外部程序，在窗口里看一眼">看</button>
+    </div>`;
+    }).join('');
+  }).join('');
+  $('#fileBody').innerHTML = `<div class="inner">${html}</div>`;
+  body.scrollTop = keepTop;
+  // 点一下直接用电脑上装好的程序打开——用户要的是"打开文件"，
+  // 不是"在软件里再看一遍"。内置预览退成行尾的「看」按钮。
+  $('#fileBody').querySelectorAll('.file[data-fi]').forEach(el => {
+    const f = ordered[Number(el.dataset.fi)];
+    const open = () => {
+      if(f.is_expired || !f.local_path){ toast('源文件已被微信清理，只剩消息记录'); return; }
+      launchFile(f.id);
+    };
+    el.addEventListener('click', open);
+    el.addEventListener('keydown', e => {
+      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); open(); }
+    });
+  });
+  $('#fileBody').querySelectorAll('.pv[data-pv]').forEach(el =>
+    el.addEventListener('click', e => {
+      e.stopPropagation();
+      openViewer(ordered[Number(el.dataset.pv)]);
+    }));
+}
+
+// ── 消息检索 ────────────────────────────────────────
+const PAGE = 80;
+
+async function search(append){
+  const p = params();
+  p.set('limit', String(PAGE));
+  p.set('offset', String(append ? state.rows.length : 0));
+  if(!append){
+    state.rows = [];
+    $('#list').innerHTML = '<div class="empty">搜索中…</div>';
+  }
+  try{
+    const d = await api('/api/search?' + p.toString());
+    state.total = d.total;
+    state.rows = append ? state.rows.concat(d.rows) : d.rows;
+    render(d);
+  }catch(e){
+    $('#list').innerHTML = `<div class="empty">出错了：${esc(e.message)}</div>`;
+  }
+}
+
+function render(d){
+  const q = $('#q').value.trim();
+  if(!state.rows.length){
+    $('#list').innerHTML = '<div class="empty">没有匹配的消息。换个关键词，或把「含系统消息」勾上。</div>';
+    return;
+  }
+  const shown = state.rows.length;
+  $('#msgSum').innerHTML = `<span class="k">命中</span> <b>${d.total.toLocaleString()}</b>` +
+    `<span class="k">已显示</span> <b>${shown}</b>`;
+  const head = `<div class="meta"><span>命中 <b>${d.total.toLocaleString()}</b> 条</span><span>·</span>` +
+    `<span>已显示 ${shown} 条</span></div>`;
+  const more = shown < d.total
+    ? `<button id="btnMore" class="more">加载更多（还有 ${d.total - shown} 条）</button>`
+    : `<div class="meta end">— 已经到底了 —</div>`;
+  $('#list').innerHTML = `<div class="inner">` + head + state.rows.map(m => {
+    const flags = [];
+    if(m.suspected_dup) flags.push('<span class="flag dup">疑似重复</span>');
+    if(m.status === 'recalled') flags.push('<span class="flag recall">已撤回</span>');
+    if(m.is_noise) flags.push('<span class="flag noise">系统</span>');
+    if(m.kind === 'link') flags.push('<span class="flag sys">链接</span>');
+    if(m.kind === 'file') flags.push('<span class="flag sys">文件</span>');
+    if(m.kind === 'image') flags.push('<span class="flag sys">图片</span>');
+    return `<div class="msg${m.id === state.activeId ? ' active' : ''}" data-id="${m.id}">
+      <div class="msg-head">
+        <span class="who">${esc(m.sender_name||'未知')}</span>
+        ${m.chat_type && m.chat_type !== 'group' ? '<span class="flag sys">私聊</span>' : ''}
+        <span class="chat">${esc(m.chat_name||'')}</span>
+        ${m.topic && m.topic!=='chat' ? `<span class="tag ${m.topic}">${esc(TOPICS[m.topic]||m.topic)}</span>` : ''}
+        <span>${esc(m.sent_at_str||'时间未知')}</span>
+        ${flags.join('')}
+      </div>
+      <div class="msg-body clip">${hl(m.text, q)}</div>
+    </div>`;
+  }).join('') + more + `</div>`;
+  $('#list').querySelectorAll('.msg').forEach(el => {
+    el.addEventListener('click', () => openContext(Number(el.dataset.id)));
+  });
+  const btnMore = $('#btnMore');
+  if(btnMore) btnMore.addEventListener('click', () => search(true));
+}
+
+// 上下文改成整屏覆盖：消息窄条里读长通知太挤
+async function openContext(id){
+  state.activeId = id;
+  $('#ctxView').classList.add('on');
+  $('#ctx').innerHTML = '<div class="empty">加载中…</div>';
+  $('#ctxMeta').textContent = '';
+  document.querySelectorAll('.msg').forEach(el =>
+    el.classList.toggle('active', Number(el.dataset.id) === id));
+  try{
+    const d = await api('/api/context?id=' + id + '&n=12');
+    const anchor = d.rows.find(m => m.is_anchor);
+    if(anchor) $('#ctxMeta').textContent = `${anchor.chat_name || ''} · ${anchor.sent_at_str || ''}`;
+    $('#ctx').innerHTML = d.rows.map(m => `
+      <div class="msg ${m.is_anchor ? 'anchor' : ''}">
+        <div class="msg-head">
+          <span class="who">${esc(m.sender_name||'未知')}</span>
+          <span>${esc(m.sent_at_str||'')}</span>
+          ${m.status==='recalled' ? '<span class="flag recall">已撤回</span>' : ''}
+        </div>
+        <div class="msg-body">${esc(m.text)}</div>
+      </div>`).join('');
+    const el = $('#ctx').querySelector('.anchor');
+    if(el) el.scrollIntoView({block:'center'});
+  }catch(e){ $('#ctx').innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+}
+function closeContext(){
+  $('#ctxView').classList.remove('on');
+  state.activeId = null;
+  document.querySelectorAll('.msg').forEach(el => el.classList.remove('active'));
+}
+$('#btnCtxBack').addEventListener('click', closeContext);
+
+// ── 顶部与底部按钮 ──────────────────────────────────
+$('#btnSearch').addEventListener('click', () => search());
+$('#q').addEventListener('keydown', e => { if(e.key === 'Enter') search(); });
+// 换群时先刷新筛选项（发言人只列这个群的），再查
+$('#fChat').addEventListener('change', async () => {
+  await loadFilters('');
+  search();
+});
+['fSender','fKind','fTopic','fRange','fNoise'].forEach(id =>
+  $('#'+id).addEventListener('change', () => search()));
+
+// 快捷键：/ 或 Ctrl+K 聚焦搜索，Esc 关面板
+document.addEventListener('keydown', e => {
+  const typing = ['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName);
+  if((e.key === '/' && !typing) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')){
+    e.preventDefault();
+    if(VIEW !== 'messages') setView('messages');
+    $('#q').focus(); $('#q').select();
+  }
+  if(e.key === 'Escape'){
+    if($('#viewer').classList.contains('on')) return;      // 预览自己处理
+    if($('#ctxView').classList.contains('on')) closeContext();
+  }
+});
+
+// 日程筛选：纯前端过滤，改条件不用再请求
+$('#schQ').addEventListener('input', renderCurrent);
+$('#schKind').addEventListener('change', renderCurrent);
+$('#schRange').addEventListener('change', loadSchedule);
+$('#btnSchRefresh').addEventListener('click', refreshSchedule);
+$('#btnWeekNow').addEventListener('click', () => {
+  WEEK_START = mondayOf(nowSec());
+  loadWeek();
+});
+
+// ── 新建日程弹窗 ────────────────────────────────────
+$('#btnNewEvent').addEventListener('click', () => openEventForm());
+$('#evClose').addEventListener('click', closeEventForm);
+$('#evCancel').addEventListener('click', closeEventForm);
+$('#evSave').addEventListener('click', saveEvent);
+// 点遮罩关闭，点内容不关
+$('#evForm').addEventListener('click', e => {
+  if(e.target.id === 'evForm') closeEventForm();
+});
+// 标题里按回车 = 保存，别让人去摸鼠标
+$('#evName').addEventListener('keydown', e => {
+  if(e.key === 'Enter'){ e.preventDefault(); saveEvent(); }
+});
+
+// ── 导入课程表弹窗 ──────────────────────────────────
+$('#btnImportCourse').addEventListener('click', () => $('#impFile').click());
+$('#impFile').addEventListener('change', e => openImport(e.target.files && e.target.files[0]));
+$('#impClose').addEventListener('click', closeImport);
+$('#impCancel').addEventListener('click', closeImport);
+$('#impParse').addEventListener('click', parseImport);
+$('#impApply').addEventListener('click', applyImport);
+$('#impForm').addEventListener('click', e => {
+  if(e.target.id === 'impForm') closeImport();
+});
+$('#impTerm').addEventListener('keydown', e => {
+  if(e.key === 'Enter'){ e.preventDefault(); if(IMP.data.length) applyImport(); else parseImport(); }
+});
+
+// ── 日程来源管理弹窗 ────────────────────────────────
+$('#btnSchSources').addEventListener('click', openSources);
+$('#srcClose').addEventListener('click', closeSources);
+$('#srcCancel').addEventListener('click', closeSources);
+$('#srcSave').addEventListener('click', saveSources);
+$('#srcForm').addEventListener('click', e => {
+  if(e.target.id === 'srcForm') closeSources();
+});
+
+document.addEventListener('keydown', e => {
+  if(e.key !== 'Escape') return;
+  if($('#chat').classList.contains('on')){
+    e.stopPropagation();
+    closeChat();
+    return;
+  }
+  if($('#runView').classList.contains('on')){
+    e.stopPropagation();
+    $('#runView').classList.remove('on');
+    return;
+  }
+  if($('#impForm').classList.contains('on')){
+    e.stopPropagation();
+    closeImport();
+    return;
+  }
+  if($('#srcForm').classList.contains('on')){
+    e.stopPropagation();
+    closeSources();
+    return;
+  }
+  if($('#evForm').classList.contains('on')){
+    e.stopPropagation();
+    closeEventForm();
+  }
+}, true);
+// N = 新建（不在输入框里时）
+document.addEventListener('keydown', e => {
+  if(e.key !== 'n' && e.key !== 'N') return;
+  if(e.ctrlKey || e.metaKey || e.altKey) return;
+  const t = e.target;
+  if(t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT')) return;
+  if(VIEW !== 'schedule' || $('#evForm').classList.contains('on')
+     || $('#impForm').classList.contains('on')) return;
+  e.preventDefault();
+  openEventForm();
+});
+$('#schMode').addEventListener('click', e => {
+  const b = e.target.closest('button[data-mode]');
+  if(!b || b.dataset.mode === SCH_MODE) return;
+  SCH_MODE = b.dataset.mode;
+  $('#v-schedule').classList.toggle('list', SCH_MODE === 'list');
+  $('#schMode').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+  refreshSchedule();
+});
+
+// ── 提醒开关：真正弹窗在桌面端（托盘气泡），这里只管开关与状态 ──
+async function loadRemind(){
+  try{
+    REMIND = await api('/api/remind');
+  }catch(_){ /* 老版本服务没有这个接口，按不可用处理 */ }
+  renderRemind();
+}
+function renderRemind(){
+  const b = $('#btnRemind');
+  const mins = Math.round((REMIND.lead || 1800) / 60);
+  b.disabled = !REMIND.available;
+  b.classList.toggle('on', !!REMIND.enabled);
+  b.textContent = !REMIND.available ? '提醒（窗口模式）'
+    : REMIND.enabled ? `提醒 ${mins} 分钟前` : '提醒已关';
+  b.title = !REMIND.available
+    ? '后台模式没有托盘，弹不出提醒；双击桌面图标打开窗口后才有'
+    : `日程开始前 ${mins} 分钟在电脑右下角弹窗` +
+      (REMIND.next ? `；下一项 ${clockOf(REMIND.next.at)} ${REMIND.next.title}` : '；近一天没有安排');
+}
+$('#btnRemind').addEventListener('click', async () => {
+  if(!REMIND.available){ toast('提醒只在桌面窗口模式可用'); return; }
+  try{
+    REMIND = await api('/api/remind', {method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({enabled: !REMIND.enabled})});
+    renderRemind();
+    toast(REMIND.enabled ? `已开启：提前 ${Math.round(REMIND.lead/60)} 分钟提醒` : '已关闭提醒');
+  }catch(e){ toast('设置失败：' + e.message); }
+});
+
+// 待办：状态切换重新取（服务端按状态过滤），关键词本地过滤
+$('#todoSeg').addEventListener('click', e => {
+  const b = e.target.closest('button[data-status]');
+  if(!b) return;
+  todoStatus = b.dataset.status;
+  $('#todoSeg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+  loadTodos();
+});
+$('#todoChat').addEventListener('change', loadTodos);
+$('#todoRange').addEventListener('change', loadTodos);
+$('#todoQ').addEventListener('input', renderTodos);
+
+// ── AI：勾选待办 → 开对话，把这几条当第一句话 ──────
+$('#btnAiPick').addEventListener('click', () => setPick(!AI_PICK));
+$('#aiCancel').addEventListener('click', () => setPick(false));
+$('#aiGo').addEventListener('click', () => runAi());
+
+// ── AI 对话：发送 / 关闭 / 新对话 / 回车 ─────────────
+$('#chatSend').addEventListener('click', sendChat);
+$('#chatClose').addEventListener('click', closeChat);
+$('#chatNew').addEventListener('click', () => openChat(0));
+$('#chatHistNew').addEventListener('click', () => openChat(0));
+$('#chat').addEventListener('click', e => {
+  if(e.target.id === 'chat') closeChat();
+});
+$('#chatInput').addEventListener('keydown', e => {
+  if(e.key === 'Enter' && !e.shiftKey){
+    e.preventDefault();
+    sendChat();
+  }
+});
+$('#chatInput').addEventListener('input', () => autoGrow($('#chatInput')));
+
+// 自动化单次结果的关闭
+$('#runClose').addEventListener('click', () => $('#runView').classList.remove('on'));
+$('#runView').addEventListener('click', e => {
+  if(e.target.id === 'runView') $('#runView').classList.remove('on');
+});
+
+$('#fileQ').addEventListener('input', renderFiles);
+$('#fileChat').addEventListener('change', loadFiles);
+$('#fileGroup').addEventListener('change', renderFiles);
+$('#btnFileSync').addEventListener('click', async () => {
+  try{
+    await api('/api/files/sync', {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({limit: 500})});
+    toast('开始归档，稍后刷新');
+    setTimeout(loadFiles, 2500);
+  }catch(e){ toast('归档失败：' + e.message); }
+});
+$('#btnFileOpen').addEventListener('click', async () => {
+  try{
+    const d = await api('/api/files/open', {method:'POST'});
+    if(!d.ok) toast(d.detail || '打不开目录');
+  }catch(e){ toast('打不开目录：' + e.message); }
+});
+$('#btnEnrich').addEventListener('click', runEnrich);
+
+$('#btnSync').addEventListener('click', async () => {
+  $('#btnSync').disabled = true; $('#btnSync').textContent = '同步中…';
+  try{
+    const d = await api('/api/sync', {method:'POST'});
+    const ok = d.result.filter(r => r.ok);
+    const ins = ok.reduce((a,r) => a + (r.inserted||0), 0);
+    // 解析报告：新增多少、有多少行没认出来，都要让用户看见
+    const reports = ok.flatMap(r => r.reports || []);
+    const orphans = reports.reduce((a,r) => a + (r.orphans||0), 0);
+    const badTime = reports.reduce((a,r) => a + (r.bad_time||0), 0);
+    let msg = ins ? `新增 ${ins} 条` : '没有新消息';
+    if(orphans) msg += ` · ${orphans} 行没认出来`;
+    if(badTime) msg += ` · ${badTime} 条时间异常`;
+    toast(msg);
+    if(reports.length) console.table(reports.map(r => ({文件:r.file, 解析:r.parsed, 无法识别:r.orphans})));
+    await loadStats(); await loadFilters('');
+    if(VIEW === 'messages') await search();
+    else if(VIEW === 'schedule') await refreshSchedule();
+    else if(VIEW === 'todos') await loadTodos();
+    else if(VIEW === 'files') await loadFiles();
+  }catch(e){ toast('同步失败：' + e.message); }
+  finally{ $('#btnSync').disabled = false; $('#btnSync').textContent = '立即同步'; }
+});
+$('#btnCsv').addEventListener('click', () => {
+  const p = params(); p.set('fmt','csv'); if(TOKEN) p.set('t', TOKEN);
+  window.location = '/api/export?' + p.toString();
+});
+$('#btnMd').addEventListener('click', () => {
+  const p = params(); p.set('fmt','md'); if(TOKEN) p.set('t', TOKEN);
+  window.location = '/api/export?' + p.toString();
+});
+$('#btnQuit').addEventListener('click', async () => {
+  if(!confirm('退出后会关闭本地服务，数据仍然保存在本机。确定退出？')) return;
+  try{
+    await api('/api/shutdown', {method:'POST'});
+    document.body.innerHTML =
+      '<div style="display:flex;height:100vh;align-items:center;justify-content:center;' +
+      'color:var(--ink3);font:14px system-ui">已退出，可以关闭这个窗口了。</div>';
+  }catch(e){ toast('退出失败：' + e.message); }
+});
+
+function fmtDue(ts){
+  if(!ts) return '';
+  const d = new Date(ts*1000), now = new Date();
+  const sameDay = d.toDateString() === now.toDateString();
+  const tm = new Date(now.getTime()+86400000).toDateString() === d.toDateString();
+  const hm = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  if(sameDay) return '今天 ' + hm;
+  if(tm) return '明天 ' + hm;
+  const sameYear = d.getFullYear() === now.getFullYear();
+  return sameYear
+    ? `${d.getMonth()+1}月${d.getDate()}日 ${hm}`
+    : `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()} ${hm}`;
+}
+function fmtSize(n){
+  if(!n) return '';
+  if(n < 1024) return n + ' B';
+  if(n < 1048576) return (n/1024).toFixed(0) + ' KB';
+  if(n < 1073741824) return (n/1048576).toFixed(1) + ' MB';
+  return (n/1073741824).toFixed(2) + ' GB';
+}
+
+// ── 内置预览：图片/PDF/音视频直接渲染，Office 抽文字，实在解不开才给系统程序 ──
+const IMG_EXT = ['png','jpg','jpeg','gif','webp','bmp','ico','svg','avif'];
+const VID_EXT = ['mp4','m4v','webm','mov','mkv','avi','flv','wmv'];
+const AUD_EXT = ['mp3','wav','m4a','aac','ogg','flac','amr','wma','opus'];
+const extOf = n => { const i = (n||'').lastIndexOf('.'); return i > 0 ? n.slice(i+1).toLowerCase() : ''; };
+const rawUrl = (id, dl) => '/api/files/raw?id=' + id + (TOKEN ? '&t=' + encodeURIComponent(TOKEN) : '') + (dl ? '&dl=1' : '');
+
+function closeViewer(){
+  $('#viewer').classList.remove('on');
+  $('#vBody').innerHTML = '';    // 停掉正在播放的音视频
+  vPdf = {id: 0, page: 1, pages: 0};
+}
+function launchFile(id){
+  api('/api/files/launch', {method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({id})})
+    .then(d => { if(!d.ok) toast(d.detail || '打不开'); })
+    .catch(e => toast('打不开：' + e.message));
+}
+function revealFile(id){
+  api('/api/files/reveal', {method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({id})})
+    .then(d => { if(!d.ok) toast(d.detail || '定位失败'); })
+    .catch(e => toast('定位失败：' + e.message));
+}
+
+async function openViewer(f){
+  if(!f || !f.id) return;
+  const body = $('#vBody');
+  // 先开壳再取内容：任何失败都能显示在窗口里，不会点了没反应
+  $('#viewer').classList.add('on');
+  body.innerHTML = '<div class="vnone">正在读取…</div>';
+  if(!f.filename){
+    try{
+      const d = await apiTimeout('/api/files/preview?id=' + f.id, 25000);
+      f = {id: d.id, filename: d.filename, size: d.size, chat_name: d.chat_name,
+           sent_at: d.sent_at, local_path: d.kind === 'missing' ? '' : 'ok'};
+    }catch(e){
+      body.innerHTML = `<div class="vnone">打不开这个文件：${esc(e.message)}</div>`;
+      return;
+    }
+  }
+  $('#vName').textContent = f.filename || '文件';
+  $('#vName').title = f.local_path || '';
+  $('#vMeta').textContent = [f.chat_name, fmtSize(f.size), f.sent_at ? fmtDue(f.sent_at) : '']
+    .filter(Boolean).join(' · ');
+  $('#vDl').onclick = () => { location.href = rawUrl(f.id, true); };
+  $('#vReveal').onclick = () => revealFile(f.id);
+  $('#vLaunch').onclick = () => launchFile(f.id);
+
+  if(f.is_expired || !f.local_path){
+    body.innerHTML = '<div class="vnone">这个文件不在资料库里了。<br>' +
+      '微信已经把源文件清理掉，只剩消息记录。</div>';
+    return;
+  }
+  const ext = extOf(f.filename), url = rawUrl(f.id);
+  if(IMG_EXT.includes(ext)){
+    body.innerHTML = `<img src="${url}" alt="${esc(f.filename)}">`;
+    return;
+  }
+  if(ext === 'pdf'){
+    body.innerHTML = '<div class="vnone">正在打开…</div>';
+    try{
+      const d = await apiTimeout('/api/files/preview?id=' + f.id, 25000);
+      if(d.render === 'image' && d.pages > 0) renderPdf(f.id, d.pages);
+      else body.innerHTML = `<iframe class="vfill" src="${url}#view=FitH&toolbar=1"></iframe>`;
+    }catch(e){
+      body.innerHTML = `<div class="vnone">打不开这个 PDF：${esc(e.message)}<br><br>` +
+        '点右上角「系统程序」用电脑上的阅读器打开。</div>';
+    }
+    return;
+  }
+  if(VID_EXT.includes(ext)){
+    body.innerHTML = `<video class="vfill" controls preload="metadata" src="${url}"></video>`;
+    return;
+  }
+  if(AUD_EXT.includes(ext)){
+    body.innerHTML = `<audio controls preload="metadata" src="${url}"></audio>`;
+    return;
+  }
+  body.innerHTML = '<div class="vnone">正在读取…</div>';
+  try{
+    const d = await apiTimeout('/api/files/preview?id=' + f.id, 25000);
+    body.innerHTML = renderPreview(d);
+  }catch(e){
+    body.innerHTML = `<div class="vnone">这个文件读不出来：${esc(e.message)}<br><br>` +
+      '可以点右上角「系统程序」用电脑上的软件打开。</div>';
+  }
+}
+
+let vPdf = {id: 0, page: 1, pages: 0};
+
+function renderPdf(id, pages){
+  vPdf = {id, page: 1, pages};
+  $('#vBody').innerHTML = `<div class="vpdf">
+    <div class="vpdfpage"><img id="vPdfImg" alt="PDF 页面"></div>
+    <div class="vpdfbar">
+      <button id="vPrev">上一页</button>
+      <span id="vPageNo"></span>
+      <button id="vNext">下一页</button>
+      <span style="margin-left:auto;color:var(--ink3)">共 ${pages} 页</span>
+    </div>
+  </div>`;
+  const q = TOKEN ? '&t=' + encodeURIComponent(TOKEN) : '';
+  const show = p => {
+    vPdf.page = Math.min(Math.max(p, 1), vPdf.pages);
+    // 按容器实际宽度乘 1.5 取像素宽，放大看也不糊
+    const box = $('.vpdfpage');
+    const w = Math.min(1800, Math.max(700, Math.round((box ? box.clientWidth : 900) * 1.5)));
+    $('#vPdfImg').src = `/api/files/pdf?id=${vPdf.id}${q}&page=${vPdf.page}&w=${w}`;
+    $('#vPageNo').textContent = vPdf.page + ' / ' + vPdf.pages;
+    $('#vPrev').disabled = vPdf.page <= 1;
+    $('#vNext').disabled = vPdf.page >= vPdf.pages;
+    box.scrollTop = 0;
+  };
+  $('#vPrev').onclick = () => show(vPdf.page - 1);
+  $('#vNext').onclick = () => show(vPdf.page + 1);
+  show(1);
+}
+
+function renderPreview(d){
+  const note = d.note ? `<div class="vnote">${esc(d.note)}</div>` : '';
+  if(d.kind === 'text'){
+    return `<pre>${esc(d.text || '（空文件）')}</pre>${note}`;
+  }
+  if(d.kind === 'sheet'){
+    const blocks = (d.sheets || []).map(s => {
+      const width = (s.rows || []).reduce((m, r) => Math.max(m, r.length), 0);
+      if(!width) return `<div class="vsheet"><h4>${esc(s.name)}</h4><div class="vnote">（空表）</div></div>`;
+      const trs = (s.rows || []).map(r => {
+        const tds = [];
+        for(let i = 0; i < width; i++) tds.push(`<td>${esc(r[i] ?? '')}</td>`);
+        return `<tr>${tds.join('')}</tr>`;
+      }).join('');
+      return `<div class="vsheet"><h4>${esc(s.name)} · ${(s.rows||[]).length} 行</h4>` +
+             `<table>${trs}</table></div>`;
+    }).join('');
+    return blocks + note;
+  }
+  return `<div class="vnone">${esc(d.note || '这个格式没法在窗口里预览。')}<br><br>` +
+    '点右上角「系统程序」用电脑上的软件打开。</div>';
+}
+
+$('#vClose').addEventListener('click', closeViewer);
+$('#viewer').addEventListener('click', e => { if(e.target.id === 'viewer') closeViewer(); });
+document.addEventListener('keydown', e => {
+  if(!$('#viewer').classList.contains('on')) return;
+  if(e.key === 'Escape') closeViewer();
+  // PDF 翻页：左右方向键
+  if(vPdf.pages > 1 && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')){
+    e.preventDefault();
+    const btn = e.key === 'ArrowRight' ? $('#vNext') : $('#vPrev');
+    if(btn && !btn.disabled) btn.click();
+  }
+});
+
+// 深链直接打开某个文件：#file=12 —— 和点资料库里的行一样，用系统程序开
+async function openFileById(id){
+  if(!id){ toast('缺少文件编号'); return; }
+  try{
+    const d = await api('/api/files/launch', {method:'POST',
+      headers:{'Content-Type':'application/json'}, body: JSON.stringify({id})});
+    if(!d.ok) toast(d.detail || '打不开这个文件');
+  }catch(e){ toast('打不开：' + e.message); }
+}
+
+async function runEnrich(){
+  try{
+    await api('/api/enrich', {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({limit: 0})});
+    toast('开始整理，进度见底部');
+    setTimeout(() => {
+      loadStats();
+      if(VIEW === 'todos') loadTodos();
+      else if(VIEW === 'schedule') refreshSchedule();
+      else if(VIEW === 'files') loadFiles();
+    }, 3000);
+  }catch(e){ toast('整理失败：' + e.message); }
+}
+
+// ── 实时推送：SSE 长连接。服务端一入库就来事件，不用轮询 ──
+let liveTimer = null, pendingNew = 0;
+
+function setLive(on, extra){
+  const el = $('#live');
+  el.classList.toggle('on', !!on);
+  el.textContent = on
+    ? ('实时 · 已连接' + (pendingNew ? ` · 新收 ${pendingNew} 条` : ''))
+    : ('实时 · 断开' + (extra ? `（${extra}）` : '') + ' · 重连中');
+}
+
+function scheduleRefresh(){
+  clearTimeout(liveTimer);
+  liveTimer = setTimeout(() => {
+    pendingNew = 0;
+    loadFilters(true);
+    if(VIEW === 'messages') search();
+    else if(VIEW === 'schedule') refreshSchedule();
+    else if(VIEW === 'todos') loadTodos();
+    else if(VIEW === 'files') loadFiles();
+    setLive(true);
+  }, 500);   // 防抖：突发一批消息只刷新一次
+}
+
+function connectLive(){
+  const qs = TOKEN ? ('?t=' + encodeURIComponent(TOKEN)) : '';
+  const es = new EventSource('/api/stream' + qs);
+  es.addEventListener('hello', () => setLive(true));
+  es.addEventListener('messages', ev => {
+    let d = {};
+    try{ d = JSON.parse(ev.data); }catch(_){}
+    pendingNew += d.inserted || 0;
+    loadStats();
+    // 正在往下翻历史时不要打断，只提示；在第一页就自动刷新
+    if(VIEW !== 'messages' || state.rows.length <= PAGE) scheduleRefresh();
+    else { setLive(true); toast(`新收到 ${d.inserted} 条，已更新统计`); }
+  });
+  es.onerror = () => {
+    setLive(false, '浏览器会自动重连');
+  };
+}
+
+(async function boot(){
+  await loadStats(); await loadFilters();
+  // 深链：直接落到某个功能，方便收藏成书签
+  const h = location.hash || '';
+  if(h === '#todos') setView('todos');
+  else if(h === '#agent') setView('agent');
+  else if(h === '#outputs') setView('outputs');
+  else if(h === '#files') setView('files');
+  else if(h === '#messages') setView('messages');
+  else if(h.startsWith('#file=')){ setView('files', {focus:false}); openFileById(Number(h.slice(6)) || 0); }
+  else if(h.startsWith('#msg=')){ setView('messages'); openContext(Number(h.slice(5)) || 0); }
+  else setView('schedule', {focus:false});
+  loadAgent();          // 顺手把「怎么处理」那几个选项填好，进待办就能直接用
+  connectLive();
+  setInterval(loadStats, 60000);   // 兜底：即使 SSE 断了也不会显示陈旧数字
+})();
+</script>
+</body>
+</html>
